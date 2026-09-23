@@ -96,9 +96,9 @@ export function Hero() {
           </div>
         </div>
 
-        <p className="mb-5 text-center text-[0.65rem] font-medium uppercase tracking-[0.32em] text-zinc-400 sm:text-xs lg:text-left">
-          Freelance Web Designer Â· Developer Â· AI Engineer
-        </p>
+<p className="mb-5 text-center text-[0.65rem] font-medium uppercase tracking-[0.32em] text-zinc-400 sm:text-xs lg:text-left">
+  Freelance Web Designer · Developer · Blockchain Enthusiast
+</p>
 
         <h1
           className={`${display.className} ${metal} text-center text-[clamp(2.75rem,11vw,10.5rem)] uppercase leading-[0.95] tracking-[-0.01em] sm:text-[clamp(4rem,13.5vw,10.5rem)] sm:leading-[0.88] lg:text-left`}
