@@ -1,16 +1,32 @@
+
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Anton } from "next/font/google";
-import { motion, type Variants } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 
-const display = Anton({ subsets: ["latin"], weight: "400" });
+const display = Anton({
+  subsets: ["latin"],
+  weight: "400",
+});
 
-const metal =
-  "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
+type Project = {
+  title: string;
+  type: string;
+  description: string;
+  tags: string[];
+  gif: string;
+  url: string;
+  number: string;
+};
 
-const projects = [
+const projects: Project[] = [
   {
+    number: "01",
     title: "First 3D Portfolio",
     type: "3D Website",
     description:
@@ -20,6 +36,7 @@ const projects = [
     url: "https://prvport.vercel.app/",
   },
   {
+    number: "02",
     title: "Bobby Hood",
     type: "Web App",
     description:
@@ -29,6 +46,7 @@ const projects = [
     url: "https://bobbyhood.online/",
   },
   {
+    number: "03",
     title: "Makeup Artist Portfolio",
     type: "Portfolio Website",
     description:
@@ -38,6 +56,7 @@ const projects = [
     url: "https://www.makeupbymissy.xyz/",
   },
   {
+    number: "04",
     title: "OwlScope",
     type: "Blockchain Intelligence",
     description:
@@ -47,6 +66,7 @@ const projects = [
     url: "https://owlscope.site/",
   },
   {
+    number: "05",
     title: "TAKTIKA",
     type: "Hackathon Project",
     description:
@@ -56,6 +76,7 @@ const projects = [
     url: "https://taktika-web.vercel.app/",
   },
   {
+    number: "06",
     title: "UGC Portfolio",
     type: "Creator Portfolio",
     description:
@@ -64,110 +85,228 @@ const projects = [
     gif: "/images/projects/UGCportfolio.gif",
     url: "https://www.opsmiming.co/",
   },
+  {
+    number: "07",
+    title: "GET FADES",
+    type: "Barbershop Website",
+    description:
+      "A bold, modern barbershop website featuring a striking visual identity, interactive service sections, smooth animations, and a premium digital experience.",
+    tags: ["Web Design", "Barbershop", "UI/UX"],
+    gif: "/images/projects/getfades.mp4",
+    url: "https://getfades.com/",
+  },
 ];
 
-const containerVariants: Variants = {
-  hidden: {},
-  show: {
-    transition: { staggerChildren: 0.1 },
-  },
-};
+const TOTAL = projects.length;
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const },
-  },
-};
+function wrap(index: number) {
+  return ((index % TOTAL) + TOTAL) % TOTAL;
+}
+
+function relativePosition(index: number, active: number) {
+  let distance = index - active;
+
+  if (distance > TOTAL / 2) distance -= TOTAL;
+  if (distance < -TOTAL / 2) distance += TOTAL;
+
+  return distance;
+}
+
+function ArrowIcon({ left = false }: { left?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      className={`h-5 w-5 ${left ? "rotate-180" : ""}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M4 12h16m-6-6 6 6-6 6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function Projects() {
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
+
+  const activeProject = projects[activeIndex];
+
+  const changeProject = useCallback((direction: number) => {
+    setActiveIndex((current) => wrap(current + direction));
+  }, []);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const element = event.target as HTMLElement | null;
+      const tag = element?.tagName;
+
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        element?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        changeProject(1);
+      }
+
+      if (event.key === "ArrowLeft") {
+        changeProject(-1);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [changeProject]);
 
   return (
     <section
       id="projects"
-      className="relative overflow-hidden px-4 pb-24 pt-6 sm:px-6 lg:pb-32 lg:pt-10"
+      aria-label="Selected portfolio projects"
+      className="relative isolate min-h-[calc(100svh-80px)] overflow-hidden bg-[#050507] text-white"
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute right-[8%] top-[10%] h-[min(60vw,480px)] w-[min(60vw,480px)] rounded-full blur-3xl"
-        style={{
-          background:
-            "color-mix(in oklab, var(--page-accent, #7c3aed) 10%, transparent)",
+      {/* CINEMATIC BACKGROUND */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={activeProject.gif}
+            initial={{ opacity: 0, scale: 1.12 }}
+            animate={{ opacity: 0.38, scale: 1.04 }}
+            exit={{ opacity: 0, scale: 1 }}
+            transition={{
+              duration: reducedMotion ? 0 : 1.1,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="absolute inset-0"
+          >
+            
+            {activeProject.gif.endsWith(".mp4") ? (
+  <video
+    src={activeProject.gif}
+    autoPlay
+    loop
+    muted
+    playsInline
+    className="h-full w-full object-cover object-center blur-[12px]"
+  />
+) : (
+  <img
+    src={activeProject.gif}
+    alt=""
+    className="h-full w-full object-cover object-center blur-[12px]"
+  />
+)}
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="absolute inset-0 bg-gradient-to-r from-[#050507] via-[#050507]/85 to-[#050507]/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-[#050507]/50" />
+        <div className="absolute inset-0 bg-black/25" />
+      </div>
+
+      {/* AMBIENT LIGHT */}
+      <motion.div
+        aria-hidden="true"
+        animate={{
+          x: activeIndex % 2 === 0 ? 35 : -35,
+          y: activeIndex % 3 === 0 ? -20 : 20,
         }}
+        transition={{ duration: 1.2 }}
+        className="pointer-events-none absolute right-[12%] top-[30%] h-[350px] w-[350px] rounded-full bg-amber-500/[0.06] blur-[110px]"
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="mx-auto max-w-3xl text-center"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">
-            Featured Projects
+      <div className="relative z-10 mx-auto flex min-h-[calc(100svh-80px)] max-w-[1600px] flex-col px-5 pb-8 pt-8 sm:px-8 lg:px-12 xl:px-16">
+        {/* TOP HEADER */}
+        <div className="flex items-center justify-between gap-4 border-b border-white/15 pb-5">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-white/75 sm:text-xs">
+            PRV / SELECTED WORK
           </p>
 
-          <h2
-            className={`${display.className} ${metal} mt-4 text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[1.05] tracking-[-0.01em]`}
-          >
-            Selected Work
-            <br />
-            & Case Studies.
-          </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">
-            A focused sample of product pages, marketplaces, dashboards, and
-            conversion-driven web experiences I&apos;ve designed and built
-            end to end.
+          <p className="hidden text-[10px] font-semibold uppercase tracking-[0.3em] text-white/60 sm:block">
+            INTERACTIVE PORTFOLIO — 2026
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, amount: 0.1 }}
-          className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {projects.map((project, index) => {
-            const isOpen = openIndex === index;
-            return (
+        {/* MAIN CONTENT */}
+        <div className="grid flex-1 items-center gap-10 py-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-6 xl:gap-12">
+          {/* LEFT PROJECT INFORMATION */}
+          <div className="relative z-20 flex flex-col items-start">
+            <div className="mb-9 flex items-center gap-4">
+              <span className="h-px w-9 bg-white/70" />
+              <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/75">
+                FEATURED PROJECT / {activeProject.number}
+              </span>
+            </div>
+
+            <AnimatePresence mode="wait">
               <motion.div
-                key={project.title}
-                variants={itemVariants}
-                whileHover={{ y: -6 }}
-                onClick={() => setOpenIndex(isOpen ? null : index)}
-                className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/[0.03] shadow-2xl shadow-black/40 backdrop-blur-2xl transition-colors duration-500 hover:border-white/20 hover:bg-white/[0.05] ${
-                  isOpen ? "border-white/20 bg-white/[0.05]" : ""
-                }`}
+                key={activeProject.title}
+                initial={{
+                  opacity: 0,
+                  y: reducedMotion ? 0 : 35,
+                  filter: reducedMotion ? "none" : "blur(8px)",
+                }}
+                animate={{
+                  opacity: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                }}
+                exit={{
+                  opacity: 0,
+                  y: reducedMotion ? 0 : -25,
+                  filter: reducedMotion ? "none" : "blur(6px)",
+                }}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.45,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="w-full"
               >
-                <div className="relative aspect-[3/4] w-full overflow-hidden bg-zinc-950">
-                  {project.gif ? (
-                    <img
-                      src={project.gif}
-                      alt={`${project.title} project preview`}
-                      loading="lazy"
-                      className={`h-full w-full object-cover object-top transition duration-700 group-hover:scale-[1.05] ${
-                        isOpen ? "scale-[1.05]" : ""
-                      }`}
-                    />
-                  ) : null}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-zinc-300">
+                  {activeProject.type}
+                </p>
 
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    aria-label={`Visit ${project.title}`}
-                    className={`absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/40 text-zinc-300 backdrop-blur-md transition-all duration-500 ease-out hover:border-white/40 hover:text-white group-hover:rotate-45 ${
-                      isOpen ? "rotate-45" : ""
-                    }`}
-                  >
+                <h1
+                  className={`${display.className} max-w-[650px] break-words text-[clamp(3.5rem,7vw,7.5rem)] uppercase leading-[0.91] tracking-[-0.035em] text-white`}
+                >
+                  {activeProject.title}
+                </h1>
+
+                <p className="mt-7 max-w-[500px] text-sm leading-7 text-zinc-300 sm:text-base sm:leading-8">
+                  {activeProject.description}
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {activeProject.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full border border-white/25 bg-white/[0.04] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-zinc-200 backdrop-blur-md"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <a
+                  href={activeProject.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-9 inline-flex min-h-14 items-center gap-8 rounded-full bg-white px-7 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 hover:scale-[1.04] hover:bg-amber-400"
+                >
+                  EXPLORE PROJECT
+                  <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">
                     <svg
                       viewBox="0 0 24 24"
                       fill="none"
@@ -181,79 +320,229 @@ export function Projects() {
                         strokeLinejoin="round"
                       />
                     </svg>
-                  </a>
-
-                  <div className="absolute inset-x-0 bottom-0 p-6">
-                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-zinc-300">
-                      {project.type}
-                    </p>
-                    <h3
-                      className={`${display.className} ${metal} mt-1 text-2xl uppercase leading-none tracking-[-0.01em]`}
-                    >
-                      {project.title}
-                    </h3>
-                  </div>
-                </div>
-
-                <div
-                  className={`grid px-6 transition-[grid-template-rows] duration-500 ease-out group-hover:grid-rows-[1fr] group-hover:px-6 group-hover:py-6 ${
-                    isOpen ? "grid-rows-[1fr] px-6 py-6" : "grid-rows-[0fr]"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p
-                      className={`text-sm leading-6 text-zinc-400 opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${
-                        isOpen ? "opacity-100" : ""
-                      }`}
-                    >
-                      {project.description}
-                    </p>
-
-                    <div
-                      className={`mt-4 flex flex-wrap gap-2 opacity-0 transition-opacity delay-100 duration-300 group-hover:opacity-100 ${
-                        isOpen ? "opacity-100" : ""
-                      }`}
-                    >
-                      {project.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-xs text-zinc-300 transition-colors group-hover:border-white/20 group-hover:text-white"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className={`mt-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500 opacity-0 transition-opacity delay-150 duration-300 hover:text-white group-hover:opacity-100 ${
-                        isOpen ? "opacity-100" : ""
-                      }`}
-                    >
-                      View Live Project
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        className="h-3.5 w-3.5"
-                      >
-                        <path
-                          d="M7 17 17 7M8 7h9v9"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                    </a>
-                  </div>
-                </div>
+                  </span>
+                </a>
               </motion.div>
-            );
-          })}
-        </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* RIGHT 3D CAROUSEL */}
+          <div className="relative flex min-w-0 flex-col">
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.23em] text-white/75">
+                EXPLORE THE COLLECTION
+              </p>
+
+              <p className="text-[11px] font-semibold tracking-[0.2em] text-white">
+                {String(activeIndex + 1).padStart(2, "0")}
+                <span className="mx-2 text-white/40">/</span>
+                {String(TOTAL).padStart(2, "0")}
+              </p>
+            </div>
+
+            {/* CAROUSEL STAGE */}
+            <div
+              className="relative h-[300px] w-full overflow-hidden sm:h-[380px] md:h-[440px] lg:h-[440px] xl:h-[520px]"
+              style={{ perspective: "1300px" }}
+            >
+              <div className="absolute inset-0 flex items-center justify-center">
+                {projects.map((project, index) => {
+                  const position = relativePosition(index, activeIndex);
+                  const distance = Math.abs(position);
+                  const isActive = position === 0;
+
+                  // Square cards rotate and spread around the center.
+                  // Only nearby cards remain visible.
+                  const visible = distance <= 2;
+
+                  const xPercent = position * 69;
+                  const rotateY = position * -29;
+                  const rotateZ = position * -3;
+                  const scale = Math.max(0.65, 1 - distance * 0.16);
+                  const depth = distance * -115;
+
+                  return (
+                    <motion.button
+                      key={project.title}
+                      type="button"
+                      aria-label={`Select ${project.title}`}
+                      aria-pressed={isActive}
+                      tabIndex={visible ? 0 : -1}
+                      onClick={() => setActiveIndex(index)}
+                      initial={false}
+                      animate={{
+                        x: `${xPercent}%`,
+                        rotateY: reducedMotion ? 0 : rotateY,
+                        rotateZ: reducedMotion ? 0 : rotateZ,
+                        scale,
+                        z: depth,
+                        opacity: visible ? 1 : 0,
+                        filter:
+                          distance === 0
+                            ? "brightness(1)"
+                            : distance === 1
+                              ? "brightness(0.7)"
+                              : "brightness(0.45)",
+                      }}
+                      transition={{
+                        type: "spring",
+                        stiffness: reducedMotion ? 500 : 115,
+                        damping: reducedMotion ? 100 : 23,
+                        mass: 0.85,
+                      }}
+                      drag={isActive && !reducedMotion ? "x" : false}
+                      dragConstraints={{ left: 0, right: 0 }}
+                      dragElastic={0.16}
+                      onDragEnd={(_, info) => {
+                        if (info.offset.x < -65) {
+                          changeProject(1);
+                        } else if (info.offset.x > 65) {
+                          changeProject(-1);
+                        }
+                      }}
+                      whileHover={
+                        visible && !reducedMotion
+                          ? { y: -10 }
+                          : undefined
+                      }
+                      className={`absolute left-1/2 top-1/2 aspect-square w-[205px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[22px] border bg-zinc-950 text-left shadow-[0_25px_65px_rgba(0,0,0,0.65)] outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:w-[255px] md:w-[300px] lg:w-[260px] xl:w-[320px] ${
+                        isActive
+                          ? "border-amber-400/80"
+                          : "border-white/25"
+                      }`}
+                      style={{
+                        transformStyle: "preserve-3d",
+                        zIndex: 20 - distance,
+                        pointerEvents: visible ? "auto" : "none",
+                        touchAction: "pan-y",
+                      }}
+                    >
+                      {/* IMAGE */}
+                      <div className="absolute inset-0">
+                        {project.gif.endsWith(".mp4") ? (
+  <video
+    src={project.gif}
+    autoPlay
+    loop
+    muted
+    playsInline
+    preload="metadata"
+    className="h-full w-full object-cover object-top"
+  />
+) : (
+  <img
+    src={project.gif}
+    alt=""
+    draggable={false}
+    loading={distance <= 1 ? "eager" : "lazy"}
+    className="h-full w-full select-none object-cover object-top"
+  />
+)}
+                      </div>
+
+                      {/* DARK OVERLAY */}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-black/10" />
+
+                      {/* CARD TOP */}
+                      <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
+                        <span className="text-xs font-bold tracking-[0.15em] text-white">
+                          {project.number}
+                        </span>
+
+                        {isActive && (
+                          <motion.span
+                            layoutId="active-project-dot"
+                            className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.9)]"
+                          />
+                        )}
+                      </div>
+
+                      {/* CARD BOTTOM */}
+                      <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                        <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.15em] text-zinc-200">
+                          {project.type}
+                        </p>
+
+                        <h3
+                          className={`${display.className} break-words text-[clamp(1.45rem,2.5vw,2.3rem)] uppercase leading-[0.95] text-white`}
+                        >
+                          {project.title}
+                        </h3>
+
+                        {isActive && (
+                          <div className="mt-4 h-[2px] w-full overflow-hidden bg-white/20">
+                            <motion.div
+                              initial={{ width: 0 }}
+                              animate={{ width: "100%" }}
+                              transition={{ duration: 0.6 }}
+                              className="h-full bg-amber-400"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* CONTROLS */}
+            <div className="mt-6 flex items-center justify-between gap-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">
+                DRAG OR SELECT A CARD
+              </p>
+
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => changeProject(-1)}
+                  aria-label="Previous project"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white backdrop-blur-md transition-all duration-300 hover:border-amber-400 hover:bg-amber-400 hover:text-black"
+                >
+                  <ArrowIcon left />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => changeProject(1)}
+                  aria-label="Next project"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white backdrop-blur-md transition-all duration-300 hover:border-amber-400 hover:bg-amber-400 hover:text-black"
+                >
+                  <ArrowIcon />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* BOTTOM PROGRESS NAVIGATION */}
+        <div className="flex items-center justify-between gap-5 border-t border-white/15 pt-6">
+          <p className="hidden text-[10px] font-semibold uppercase tracking-[0.25em] text-white/50 sm:block">
+            DESIGNED & DEVELOPED BY PRV
+          </p>
+
+          <div className="flex flex-1 items-center justify-center gap-2 sm:flex-none">
+            {projects.map((project, index) => (
+              <button
+                key={project.number}
+                type="button"
+                aria-label={`Go to project ${index + 1}: ${project.title}`}
+                aria-current={index === activeIndex ? "true" : undefined}
+                onClick={() => setActiveIndex(index)}
+                className={`h-1.5 rounded-full transition-all duration-500 ${
+                  index === activeIndex
+                    ? "w-9 bg-amber-400"
+                    : "w-3 bg-white/25 hover:bg-white/60"
+                }`}
+              />
+            ))}
+          </div>
+
+          <p className="hidden text-[10px] font-semibold uppercase tracking-[0.25em] text-white/50 sm:block">
+            {String(activeIndex + 1).padStart(2, "0")} —{" "}
+            {String(TOTAL).padStart(2, "0")}
+          </p>
+        </div>
       </div>
     </section>
   );
