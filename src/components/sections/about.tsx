@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Anton } from "next/font/google";
+import { display } from "@/components/ui/Type";
 import { motion } from "framer-motion";
 
-const display = Anton({ subsets: ["latin"], weight: "400" });
 
 const metal =
   "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
@@ -398,7 +397,7 @@ export function About() {
             </p>
 
             <h2
-              className={`${display.className} ${metal} text-[clamp(2.25rem,5vw,3.75rem)] uppercase leading-[1.1] tracking-[0.01em]`}
+              className={`${display} ${metal} text-[clamp(2.25rem,5vw,3.75rem)] uppercase leading-[1.1] tracking-[0.01em]`}
             >
               Prince Rovee
               <br />

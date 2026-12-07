@@ -1,7 +1,6 @@
-﻿import { Anton } from "next/font/google";
 import Link from "next/link";
+import { display } from "@/components/ui/Type";
 
-const display = Anton({ subsets: ["latin"], weight: "400" });
 
 // Palitan mo ng true kapag may tunay ka nang transparent na prince-cutout.png
 const USE_CUTOUT = false;
@@ -101,7 +100,7 @@ export function Hero() {
 </p>
 
         <h1
-          className={`${display.className} ${metal} text-center text-[clamp(2.75rem,11vw,10.5rem)] uppercase leading-[0.95] tracking-[-0.01em] sm:text-[clamp(4rem,13.5vw,10.5rem)] sm:leading-[0.88] lg:text-left`}
+          className={`${display} ${metal} text-center text-[clamp(2.75rem,11vw,10.5rem)] uppercase leading-[0.95] tracking-[-0.01em] sm:text-[clamp(4rem,13.5vw,10.5rem)] sm:leading-[0.88] lg:text-left`}
         >
           Web Designer
           <br />& Developer
@@ -143,7 +142,7 @@ export function Hero() {
         <p className="text-[0.6rem] font-medium uppercase tracking-[0.3em] text-zinc-400">
           Available for
         </p>
-        <p className={`${display.className} ${metal} text-3xl uppercase leading-none`}>
+        <p className={`${display} ${metal} text-3xl uppercase leading-none`}>
           Freelance
         </p>
         <p className="mt-1 text-[0.6rem] font-medium uppercase tracking-[0.3em] text-zinc-400">

@@ -1,11 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Anton } from "next/font/google";
+import { display } from "@/components/ui/Type";
 import { motion } from "framer-motion";
 import Link from "next/link";
 
-const display = Anton({ subsets: ["latin"], weight: "400" });
 
 const metal =
   "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
@@ -100,7 +99,7 @@ export function Process() {
           </p>
 
           <h2
-            className={`${display.className} ${metal} mt-4 text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[1.1] tracking-[0.01em]`}
+            className={`${display} ${metal} mt-4 text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[1.1] tracking-[0.01em]`}
           >
             From The First Idea
             <br />
@@ -148,7 +147,7 @@ export function Process() {
                   className="flex w-full items-center gap-5 text-left"
                 >
                   <p
-                    className={`${display.className} shrink-0 text-4xl text-white/15 transition duration-300 group-hover:text-white/30 sm:text-5xl ${
+                    className={`${display} shrink-0 text-4xl text-white/15 transition duration-300 group-hover:text-white/30 sm:text-5xl ${
                       isOpen ? "text-white/30" : ""
                     }`}
                   >
@@ -202,7 +201,7 @@ export function Process() {
           className="mt-20 text-center"
         >
           <h3
-            className={`${display.className} ${metal} text-[clamp(1.75rem,4vw,2.75rem)] uppercase leading-[1.1]`}
+            className={`${display} ${metal} text-[clamp(1.75rem,4vw,2.75rem)] uppercase leading-[1.1]`}
           >
             Built To Move Forward.
           </h3>

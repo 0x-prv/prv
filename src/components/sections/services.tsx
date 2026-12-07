@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Anton } from "next/font/google";
+import { display } from "@/components/ui/Type";
 import { motion } from "framer-motion";
 
-const display = Anton({ subsets: ["latin"], weight: "400" });
 
 const metal =
   "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
@@ -119,7 +118,7 @@ export function Services() {
         </p>
 
         <h2
-          className={`${display.className} ${metal} mx-auto max-w-4xl text-[clamp(2rem,5.5vw,3.75rem)] uppercase leading-[0.95] tracking-[-0.01em]`}
+          className={`${display} ${metal} mx-auto max-w-4xl text-[clamp(2rem,5.5vw,3.75rem)] uppercase leading-[0.95] tracking-[-0.01em]`}
         >
           I build digital products
           <br />
@@ -164,7 +163,7 @@ export function Services() {
                   className="flex w-full items-center gap-6 text-left"
                 >
                   <p
-                    className={`${display.className} shrink-0 text-5xl text-white/15 transition duration-300 group-hover:text-white/30 sm:text-6xl ${
+                    className={`${display} shrink-0 text-5xl text-white/15 transition duration-300 group-hover:text-white/30 sm:text-6xl ${
                       isOpen ? "text-white/30" : ""
                     }`}
                   >
@@ -176,7 +175,7 @@ export function Services() {
                       {service.title}
                     </p>
                     <h3
-                      className={`${display.className} ${metal} mt-1 text-xl uppercase leading-none tracking-[-0.01em] sm:text-2xl`}
+                      className={`${display} ${metal} mt-1 text-xl uppercase leading-none tracking-[-0.01em] sm:text-2xl`}
                     >
                       {service.tagline}
                     </h3>
@@ -247,7 +246,7 @@ export function Services() {
             Have an idea worth building?
           </p>
           <h3
-            className={`${display.className} ${metal} mt-3 text-3xl uppercase leading-none tracking-[-0.01em] sm:text-4xl`}
+            className={`${display} ${metal} mt-3 text-3xl uppercase leading-none tracking-[-0.01em] sm:text-4xl`}
           >
             Let&apos;s turn it into something real.
           </h3>

@@ -2,17 +2,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Anton } from "next/font/google";
+import { display } from "@/components/ui/Type";
 import {
   AnimatePresence,
   motion,
   useReducedMotion,
 } from "framer-motion";
 
-const display = Anton({
-  subsets: ["latin"],
-  weight: "400",
-});
 
 type Project = {
   title: string;
@@ -279,7 +275,7 @@ export function Projects() {
                 </p>
 
                 <h1
-                  className={`${display.className} max-w-[650px] break-words text-[clamp(3.5rem,7vw,7.5rem)] uppercase leading-[0.91] tracking-[-0.035em] text-white`}
+                  className={`${display} max-w-[650px] break-words text-[clamp(3.5rem,7vw,7.5rem)] uppercase leading-[0.91] tracking-[-0.035em] text-white`}
                 >
                   {activeProject.title}
                 </h1>
@@ -464,7 +460,7 @@ export function Projects() {
                         </p>
 
                         <h3
-                          className={`${display.className} break-words text-[clamp(1.45rem,2.5vw,2.3rem)] uppercase leading-[0.95] text-white`}
+                          className={`${display} break-words text-[clamp(1.45rem,2.5vw,2.3rem)] uppercase leading-[0.95] text-white`}
                         >
                           {project.title}
                         </h3>

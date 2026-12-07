@@ -1,10 +1,9 @@
 "use client";
 
-import { Anton } from "next/font/google";
 import Link from "next/link";
+import { display } from "@/components/ui/Type";
 import { projects } from "@/lib/data";
 
-const display = Anton({ subsets: ["latin"], weight: "400" });
 
 const metal =
   "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
@@ -32,7 +31,7 @@ export function FeaturedWork() {
               Featured Work
             </p>
             <h2
-              className={`${display.className} ${metal} text-[clamp(2.25rem,6vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em]`}
+              className={`${display} ${metal} text-[clamp(2.25rem,6vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em]`}
             >
               A glimpse of what I&apos;ve built
             </h2>
@@ -94,7 +93,7 @@ export function FeaturedWork() {
                 </p>
 
                 <h3
-                  className={`${display.className} ${metal} mt-3 text-2xl uppercase leading-none tracking-[-0.01em] sm:text-3xl`}
+                  className={`${display} ${metal} mt-3 text-2xl uppercase leading-none tracking-[-0.01em] sm:text-3xl`}
                 >
                   {project.title}
                 </h3>
