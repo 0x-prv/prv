@@ -1,6 +1,6 @@
 export default function TermsAndConditionsPage() {
   return (
-    <main className="min-h-screen bg-black px-6 py-24 text-white">
+    <div className="px-5 py-14 sm:px-8">
       <div className="mx-auto max-w-4xl">
         <p className="text-sm font-semibold uppercase tracking-[0.3em] text-zinc-400">
           Legal
@@ -158,6 +158,6 @@ export default function TermsAndConditionsPage() {
           </p>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

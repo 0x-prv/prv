@@ -1,45 +1,6 @@
 "use client";
 
-import {
-  FaFacebook,
-  FaGithub,
-  FaLinkedin,
-  FaMapMarkerAlt,
-} from "react-icons/fa";
-import { MdEmail } from "react-icons/md";
-
-const contacts = [
-  {
-    label: "Email",
-    value: "princeroveev@gmail.com",
-    href: "mailto:princeroveev@gmail.com",
-    icon: MdEmail,
-  },
-  {
-    label: "GitHub",
-    value: "github.com/0x-prv",
-    href: "https://github.com/0x-prv",
-    icon: FaGithub,
-  },
-  {
-    label: "LinkedIn",
-    value: "linkedin.com/in/prince-villanueva",
-    href: "https://linkedin.com/in/prince-villanueva",
-    icon: FaLinkedin,
-  },
-  {
-    label: "Facebook",
-    value: "facebook.com/princerovee",
-    href: "https://facebook.com/princerovee",
-    icon: FaFacebook,
-  },
-  {
-    label: "Location",
-    value: "Manila, Philippines",
-    href: "#",
-    icon: FaMapMarkerAlt,
-  },
-];
+import { CONTACTS as contacts } from "@/lib/constants";
 
 export function Contact() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
