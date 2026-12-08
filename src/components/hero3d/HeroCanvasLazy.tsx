@@ -6,7 +6,12 @@ import { StaticPortrait } from "./StaticPortrait";
 
 // Next 16 only allows ssr:false inside a Client Component, which is why this
 // boundary exists instead of importing the canvas from the server hero.
-const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
+// `loading` holds the static portrait in place while the chunk arrives;
+// without it the hero is blank for as long as the WebGL bundle takes.
+const HeroCanvas = dynamic(() => import("./HeroCanvas"), {
+  ssr: false,
+  loading: () => <StaticPortrait />,
+});
 
 type Tier = {
   rows: number;
