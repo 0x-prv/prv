@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { faqs } from "@/lib/data";
+import { cardH3 } from "@/components/ui/Type";
 import { SectionHeading } from "./section-heading";
 
 export function FAQ() {
@@ -39,7 +40,7 @@ export function FAQ() {
                   aria-expanded={isOpen}
                   className="relative z-10 flex w-full items-start justify-between gap-4 text-left"
                 >
-                  <h3 className="text-lg font-semibold text-white sm:text-xl">
+                  <h3 className={`${cardH3} text-base sm:text-lg`}>
                     {faq.question}
                   </h3>
                   <span

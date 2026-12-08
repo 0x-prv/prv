@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { display } from "@/components/ui/Type";
+import { ActionButton } from "@/components/ui/ActionButton";
+
 import { motion } from "framer-motion";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 
-const metal =
-  "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
 
 // oblong mask, mas mataas kesa lapad — ito ang gagawa ng smooth oval fade
 // sa gilid ng picture, katulad ng ginamit sa Hero.jsx
@@ -253,12 +253,12 @@ function GithubActivityChart() {
             <linearGradient id="ghAreaFill" x1="0" y1="0" x2="0" y2="1">
               <stop
                 offset="0%"
-                stopColor="var(--page-accent, #38bdf8)"
+                stopColor="var(--page-accent, #ff6a3d)"
                 stopOpacity="0.35"
               />
               <stop
                 offset="100%"
-                stopColor="var(--page-accent, #38bdf8)"
+                stopColor="var(--page-accent, #ff6a3d)"
                 stopOpacity="0"
               />
             </linearGradient>
@@ -288,7 +288,7 @@ function GithubActivityChart() {
           <path
             d={linePath}
             fill="none"
-            stroke="var(--page-accent, #38bdf8)"
+            stroke="var(--page-accent, #ff6a3d)"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -300,7 +300,7 @@ function GithubActivityChart() {
               cx={points[points.length - 1].x}
               cy={points[points.length - 1].y}
               r="3.5"
-              fill="var(--page-accent, #38bdf8)"
+              fill="var(--page-accent, #ff6a3d)"
               filter="url(#ghGlow)"
             />
           ) : null}
@@ -349,7 +349,7 @@ export function About() {
         className="pointer-events-none absolute right-[10%] top-[10%] h-[min(60vw,480px)] w-[min(60vw,480px)] rounded-full blur-3xl"
         style={{
           background:
-            "color-mix(in oklab, var(--page-accent, #7c3aed) 10%, transparent)",
+            "color-mix(in oklab, var(--page-accent, #ff6a3d) 10%, transparent)",
         }}
       />
 
@@ -392,19 +392,13 @@ export function About() {
             viewport={{ once: true, amount: 0.3 }}
             transition={{ duration: 0.6, delay: 0.15, ease: "easeOut" }}
           >
-            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.28em] text-zinc-500">
-              About Me
-            </p>
+            <PageHeader
+              eyebrow="About Me"
+              thin="Prince Rovee"
+              bold="Villanueva"
+            />
 
-            <h2
-              className={`${display} ${metal} text-[clamp(2.25rem,5vw,3.75rem)] uppercase leading-[1.1] tracking-[0.01em]`}
-            >
-              Prince Rovee
-              <br />
-              Villanueva
-            </h2>
-
-            <p className="mt-4 text-base font-semibold uppercase tracking-[0.2em] text-zinc-300 sm:text-lg">
+            <p className="mt-6 font-mono text-xs uppercase tracking-[0.25em] text-zinc-300 sm:text-sm">
               Full Stack Developer
             </p>
             <p className="mt-1 text-sm uppercase tracking-[0.25em] text-zinc-500 sm:text-base">
@@ -440,7 +434,7 @@ export function About() {
           className="mt-16 grid gap-6 lg:grid-cols-2"
         >
           <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
               Profile
             </p>
 
@@ -483,7 +477,7 @@ export function About() {
           </div>
 
           <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
               Core Stack
             </p>
 
@@ -513,11 +507,11 @@ export function About() {
           <div
             aria-hidden
             className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full opacity-20 blur-3xl"
-            style={{ background: "var(--page-accent, #38bdf8)" }}
+            style={{ background: "var(--page-accent, #ff6a3d)" }}
           />
 
           <div className="relative z-10 mb-2 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+            <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
               GitHub Activity
             </p>
             <a
@@ -556,7 +550,7 @@ export function About() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="mt-16 rounded-[1.5rem] border border-white/10 bg-white/[0.03] p-6 backdrop-blur-xl sm:p-8"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
             Approach
           </p>
 
@@ -587,28 +581,18 @@ export function About() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="mt-16 text-center"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+          <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
             Open To
           </p>
-          <p className="mt-2 text-sm font-medium text-white sm:text-base">
+          <p className="mt-3 text-sm text-white sm:text-base">
             Freelance Projects · Full-Stack Opportunities · Web3 · AI Products
           </p>
 
-          <a
-            href="/contact"
-            className="mx-auto mt-8 flex w-fit items-center gap-3 rounded-sm bg-gradient-to-b from-zinc-100 to-zinc-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-black shadow-[0_12px_30px_-12px_rgba(255,255,255,0.35)] transition duration-300 hover:-translate-y-0.5"
-          >
-            Let&apos;s Build Something
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
+          <div className="mt-8 flex justify-center">
+            <ActionButton href="/contact" variant="primary">
+              Let&apos;s Build Something
+            </ActionButton>
+          </div>
         </motion.div>
       </div>
     </section>

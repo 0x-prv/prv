@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { display } from "@/components/ui/Type";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { cardH3, display, metal } from "@/components/ui/Type";
 import { motion } from "framer-motion";
+import { PageHeader } from "@/components/ui/PageHeader";
 
-
-const metal =
-  "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
 
 const services = [
   {
@@ -108,24 +107,19 @@ export function Services() {
         className="pointer-events-none absolute left-1/2 top-[8%] h-[min(60vw,480px)] w-[min(60vw,480px)] -translate-x-1/2 rounded-full blur-3xl"
         style={{
           background:
-            "color-mix(in oklab, var(--page-accent, #7c3aed) 10%, transparent)",
+            "color-mix(in oklab, var(--page-accent, #ff6a3d) 10%, transparent)",
         }}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl text-center">
-        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">
-          Services
-        </p>
+        <PageHeader
+          centered
+          eyebrow="Services"
+          thin="I build digital products"
+          bold="from idea to launch."
+        />
 
-        <h2
-          className={`${display} ${metal} mx-auto max-w-4xl text-[clamp(2rem,5.5vw,3.75rem)] uppercase leading-[0.95] tracking-[-0.01em]`}
-        >
-          I build digital products
-          <br />
-          from idea to launch.
-        </h2>
-
-        <p className="mx-auto mt-6 max-w-2xl text-pretty text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">
+        <p className="mx-auto mt-7 max-w-2xl text-pretty text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">
           Good digital products need more than a polished interface. They
           need clear thinking, reliable systems, and technology that serves a
           purpose. I work across frontend, backend, AI, and blockchain to
@@ -171,12 +165,10 @@ export function Services() {
                   </p>
 
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                    <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
                       {service.title}
                     </p>
-                    <h3
-                      className={`${display} ${metal} mt-1 text-xl uppercase leading-none tracking-[-0.01em] sm:text-2xl`}
-                    >
+                    <h3 className={`${cardH3} ${metal} mt-1.5`}>
                       {service.tagline}
                     </h3>
                   </div>
@@ -233,7 +225,7 @@ export function Services() {
                   }`}
                   style={{
                     background:
-                      "color-mix(in oklab, var(--page-accent, #7c3aed) 25%, transparent)",
+                      "color-mix(in oklab, var(--page-accent, #ff6a3d) 25%, transparent)",
                   }}
                 />
               </motion.div>
@@ -242,30 +234,18 @@ export function Services() {
         </div>
 
         <div className="mt-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
-            Have an idea worth building?
-          </p>
-          <h3
-            className={`${display} ${metal} mt-3 text-3xl uppercase leading-none tracking-[-0.01em] sm:text-4xl`}
-          >
-            Let&apos;s turn it into something real.
-          </h3>
+          <PageHeader
+            centered
+            size="section"
+            eyebrow="Have an idea worth building?"
+            bold="Let&apos;s turn it into something real."
+          />
 
-          <a
-            href="/contact"
-            className="mt-8 inline-flex items-center gap-3 rounded-sm bg-gradient-to-b from-zinc-100 to-zinc-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-black shadow-[0_12px_30px_-12px_rgba(255,255,255,0.35)] transition duration-300 hover:-translate-y-0.5"
-          >
-            Start a Project
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path d="M7 17 17 7M8 7h9v9" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </a>
+          <div className="mt-9 flex justify-center">
+            <ActionButton href="/contact" variant="primary">
+              Start a Project
+            </ActionButton>
+          </div>
         </div>
       </div>
     </section>

@@ -1,12 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { display } from "@/components/ui/Type";
+import { cardH3, metal } from "@/components/ui/Type";
 import { projects } from "@/lib/data";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 
-const metal =
-  "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
 
 export function FeaturedWork() {
   return (
@@ -20,26 +19,23 @@ export function FeaturedWork() {
         className="pointer-events-none absolute left-[10%] top-[5%] h-[min(60vw,480px)] w-[min(60vw,480px)] rounded-full blur-3xl"
         style={{
           background:
-            "color-mix(in oklab, var(--page-accent, #7c3aed) 10%, transparent)",
+            "color-mix(in oklab, var(--page-accent, #ff6a3d) 10%, transparent)",
         }}
       />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
-              Featured Work
-            </p>
-            <h2
-              className={`${display} ${metal} text-[clamp(2.25rem,6vw,4rem)] uppercase leading-[0.95] tracking-[-0.01em]`}
-            >
-              A glimpse of what I&apos;ve built
-            </h2>
+            <PageHeader
+              eyebrow="Featured Work"
+              thin="A glimpse of"
+              bold="what I&apos;ve built"
+            />
           </div>
 
           <Link
             href="/projects"
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition duration-300 hover:border-white/30 hover:bg-white/[0.08]"
+            className="group inline-flex min-h-11 shrink-0 items-center gap-3 rounded-md border border-white/15 px-5 py-3 font-mono text-[0.68rem] uppercase tracking-[0.2em] text-zinc-300 transition duration-300 hover:border-white/35 hover:text-white"
           >
             See all projects
             <svg
@@ -88,13 +84,11 @@ export function FeaturedWork() {
               ) : null}
 
               <div className="p-6 sm:p-8">
-                <p className="text-xs font-semibold uppercase tracking-[0.22em] text-zinc-500">
+                <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
                   {project.type}
                 </p>
 
-                <h3
-                  className={`${display} ${metal} mt-3 text-2xl uppercase leading-none tracking-[-0.01em] sm:text-3xl`}
-                >
+                <h3 className={`${cardH3} ${metal} mt-3 text-xl sm:text-2xl`}>
                   {project.title}
                 </h3>
 
@@ -120,7 +114,7 @@ export function FeaturedWork() {
                 className="pointer-events-none absolute -bottom-16 -right-16 h-40 w-40 rounded-full opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100"
                 style={{
                   background:
-                    "color-mix(in oklab, var(--page-accent, #7c3aed) 25%, transparent)",
+                    "color-mix(in oklab, var(--page-accent, #ff6a3d) 25%, transparent)",
                 }}
               />
             </div>

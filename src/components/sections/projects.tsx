@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { display } from "@/components/ui/Type";
+import { accentGradient, display, displayBlack } from "@/components/ui/Type";
 import {
   AnimatePresence,
   motion,
@@ -220,7 +220,7 @@ export function Projects() {
           y: activeIndex % 3 === 0 ? -20 : 20,
         }}
         transition={{ duration: 1.2 }}
-        className="pointer-events-none absolute right-[12%] top-[30%] h-[350px] w-[350px] rounded-full bg-amber-500/[0.06] blur-[110px]"
+        className="pointer-events-none absolute right-[12%] top-[30%] h-[350px] w-[350px] rounded-full bg-[color:var(--accent-from)]/[0.06] blur-[110px]"
       />
 
       <div className="relative z-10 mx-auto flex min-h-[calc(100svh-80px)] max-w-[1600px] flex-col px-5 pb-8 pt-8 sm:px-8 lg:px-12 xl:px-16">
@@ -241,7 +241,7 @@ export function Projects() {
           <div className="relative z-20 flex flex-col items-start">
             <div className="mb-9 flex items-center gap-4">
               <span className="h-px w-9 bg-white/70" />
-              <span className="text-[10px] font-bold uppercase tracking-[0.25em] text-white/75">
+              <span className="font-mono text-[0.62rem] uppercase tracking-[0.25em] text-white/75">
                 FEATURED PROJECT / {activeProject.number}
               </span>
             </div>
@@ -270,12 +270,12 @@ export function Projects() {
                 }}
                 className="w-full"
               >
-                <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.3em] text-zinc-300">
+                <p className="mb-4 font-mono text-[0.65rem] uppercase tracking-[0.28em] text-[color:var(--accent-from)]">
                   {activeProject.type}
                 </p>
 
                 <h1
-                  className={`${display} max-w-[650px] break-words text-[clamp(3.5rem,7vw,7.5rem)] uppercase leading-[0.91] tracking-[-0.035em] text-white`}
+                  className={`${displayBlack} ${accentGradient} max-w-[650px] break-words text-[clamp(3.5rem,7vw,7.5rem)] leading-[0.91] tracking-[-0.04em]`}
                 >
                   {activeProject.title}
                 </h1>
@@ -288,7 +288,7 @@ export function Projects() {
                   {activeProject.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full border border-white/25 bg-white/[0.04] px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-zinc-200 backdrop-blur-md"
+                      className="rounded-full border border-white/15 px-3 py-1.5 font-mono text-[0.6rem] uppercase tracking-[0.15em] text-zinc-300"
                     >
                       {tag}
                     </span>
@@ -299,7 +299,7 @@ export function Projects() {
                   href={activeProject.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group mt-9 inline-flex min-h-14 items-center gap-8 rounded-full bg-white px-7 text-[11px] font-bold uppercase tracking-[0.15em] text-black transition-all duration-300 hover:scale-[1.04] hover:bg-amber-400"
+                  className="group mt-9 inline-flex min-h-13 items-center gap-6 rounded-md bg-gradient-to-r from-[var(--accent-from)] to-[var(--accent-to)] px-7 py-3.5 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-black shadow-[0_14px_40px_-12px_var(--accent-from)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-10px_var(--accent-to)]"
                 >
                   EXPLORE PROJECT
                   <span className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">
@@ -325,11 +325,11 @@ export function Projects() {
           {/* RIGHT 3D CAROUSEL */}
           <div className="relative flex min-w-0 flex-col">
             <div className="mb-6 flex items-center justify-between gap-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.23em] text-white/75">
+              <p className="font-mono text-[0.62rem] uppercase tracking-[0.25em] text-white/75">
                 EXPLORE THE COLLECTION
               </p>
 
-              <p className="text-[11px] font-semibold tracking-[0.2em] text-white">
+              <p className="font-mono text-[0.65rem] tabular-nums tracking-[0.2em] text-white">
                 {String(activeIndex + 1).padStart(2, "0")}
                 <span className="mx-2 text-white/40">/</span>
                 {String(TOTAL).padStart(2, "0")}
@@ -401,9 +401,9 @@ export function Projects() {
                           ? { y: -10 }
                           : undefined
                       }
-                      className={`absolute left-1/2 top-1/2 aspect-square w-[205px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[22px] border bg-zinc-950 text-left shadow-[0_25px_65px_rgba(0,0,0,0.65)] outline-none focus-visible:ring-2 focus-visible:ring-amber-400 sm:w-[255px] md:w-[300px] lg:w-[260px] xl:w-[320px] ${
+                      className={`absolute left-1/2 top-1/2 aspect-square w-[205px] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[22px] border bg-zinc-950 text-left shadow-[0_25px_65px_rgba(0,0,0,0.65)] outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--accent-from)] sm:w-[255px] md:w-[300px] lg:w-[260px] xl:w-[320px] ${
                         isActive
-                          ? "border-amber-400/80"
+                          ? "border-[color:var(--accent-from)]/80"
                           : "border-white/25"
                       }`}
                       style={{
@@ -441,21 +441,21 @@ export function Projects() {
 
                       {/* CARD TOP */}
                       <div className="absolute inset-x-0 top-0 flex items-start justify-between p-4">
-                        <span className="text-xs font-bold tracking-[0.15em] text-white">
+                        <span className="font-mono text-[0.65rem] tabular-nums tracking-[0.15em] text-white">
                           {project.number}
                         </span>
 
                         {isActive && (
                           <motion.span
                             layoutId="active-project-dot"
-                            className="h-2.5 w-2.5 rounded-full bg-amber-400 shadow-[0_0_15px_rgba(251,191,36,0.9)]"
+                            className="h-2.5 w-2.5 rounded-full bg-[color:var(--accent-from)] shadow-[0_0_15px_var(--accent-from)]"
                           />
                         )}
                       </div>
 
                       {/* CARD BOTTOM */}
                       <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                        <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.15em] text-zinc-200">
+                        <p className="mb-2 font-mono text-[0.56rem] uppercase tracking-[0.2em] text-zinc-300">
                           {project.type}
                         </p>
 
@@ -471,7 +471,7 @@ export function Projects() {
                               initial={{ width: 0 }}
                               animate={{ width: "100%" }}
                               transition={{ duration: 0.6 }}
-                              className="h-full bg-amber-400"
+                              className="h-full bg-gradient-to-r from-[var(--accent-from)] to-[var(--accent-to)]"
                             />
                           </div>
                         )}
@@ -493,7 +493,7 @@ export function Projects() {
                   type="button"
                   onClick={() => changeProject(-1)}
                   aria-label="Previous project"
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white backdrop-blur-md transition-all duration-300 hover:border-amber-400 hover:bg-amber-400 hover:text-black"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white backdrop-blur-md transition-all duration-300 hover:border-[color:var(--accent-from)] hover:bg-[color:var(--accent-from)] hover:text-black"
                 >
                   <ArrowIcon left />
                 </button>
@@ -502,7 +502,7 @@ export function Projects() {
                   type="button"
                   onClick={() => changeProject(1)}
                   aria-label="Next project"
-                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white backdrop-blur-md transition-all duration-300 hover:border-amber-400 hover:bg-amber-400 hover:text-black"
+                  className="flex h-12 w-12 items-center justify-center rounded-full border border-white/30 bg-black/20 text-white backdrop-blur-md transition-all duration-300 hover:border-[color:var(--accent-from)] hover:bg-[color:var(--accent-from)] hover:text-black"
                 >
                   <ArrowIcon />
                 </button>
@@ -527,7 +527,7 @@ export function Projects() {
                 onClick={() => setActiveIndex(index)}
                 className={`h-1.5 rounded-full transition-all duration-500 ${
                   index === activeIndex
-                    ? "w-9 bg-amber-400"
+                    ? "w-9 bg-[color:var(--accent-from)]"
                     : "w-3 bg-white/25 hover:bg-white/60"
                 }`}
               />

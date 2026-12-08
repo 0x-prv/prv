@@ -1,93 +1,56 @@
+import { LegalPage, LegalSection } from "@/components/layout/LegalPage";
+
 export default function PrivacyPolicyPage() {
   return (
-    <div className="px-5 py-14 sm:px-8">
-      <div className="mx-auto max-w-4xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-zinc-400">
-          Legal
+    <LegalPage
+      title="Privacy"
+      bold="Policy"
+      updated="June 2026"
+      intro="Your privacy is important. This Privacy Policy explains how information is collected and used when you visit this website or use my freelance web development services."
+    >
+      <LegalSection n={1} title="Information Collected">
+        <p>
+          I may collect information such as your name, email address, project
+          details, and any information you voluntarily provide through contact
+          forms or direct communication.
         </p>
+      </LegalSection>
 
-        <h1 className="mt-4 text-5xl font-bold">
-          Privacy Policy
-        </h1>
+      <LegalSection n={2} title="How Information Is Used">
+        <ul>
+          <li>Respond to inquiries.</li>
+          <li>Provide freelance services.</li>
+          <li>Improve website experience.</li>
+          <li>Communicate project updates.</li>
+        </ul>
+      </LegalSection>
 
-        <p className="mt-6 text-lg leading-8 text-zinc-400">
-          Your privacy is important. This Privacy Policy explains how
-          information is collected and used when you visit this website or use
-          my freelance web development services.
+      <LegalSection n={3} title="Data Protection">
+        <p>
+          Reasonable security measures are taken to protect your personal
+          information. However, no online transmission can be guaranteed as
+          completely secure.
         </p>
+      </LegalSection>
 
-        <div className="mt-12 space-y-10">
-          <section>
-            <h2 className="text-2xl font-bold">
-              1. Information Collected
-            </h2>
+      <LegalSection n={4} title="Third-Party Services">
+        <p>
+          This website may use third-party services such as hosting providers,
+          analytics platforms, or external APIs.
+        </p>
+      </LegalSection>
 
-            <p className="mt-3 leading-8 text-zinc-400">
-              I may collect information such as your name, email address,
-              project details, and any information you voluntarily provide
-              through contact forms or direct communication.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold">
-              2. How Information Is Used
-            </h2>
-
-            <ul className="mt-3 list-disc space-y-2 pl-6 text-zinc-400">
-              <li>Respond to inquiries.</li>
-              <li>Provide freelance services.</li>
-              <li>Improve website experience.</li>
-              <li>Communicate project updates.</li>
-            </ul>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold">
-              3. Data Protection
-            </h2>
-
-            <p className="mt-3 leading-8 text-zinc-400">
-              Reasonable security measures are taken to protect your personal
-              information. However, no online transmission can be guaranteed as
-              completely secure.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold">
-              4. Third-Party Services
-            </h2>
-
-            <p className="mt-3 leading-8 text-zinc-400">
-              This website may use third-party services such as hosting
-              providers, analytics platforms, or external APIs.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold">
-              5. Contact
-            </h2>
-
-            <p className="mt-3 leading-8 text-zinc-400">
-              Questions about this Privacy Policy can be sent to:
-            </p>
-
-            <div className="mt-4 rounded-2xl border border-white/10 bg-white/5 p-6">
-              <p className="font-semibold">
-                princeroveev@gmail.com
-              </p>
-            </div>
-          </section>
-        </div>
-
-        <div className="mt-16 border-t border-white/10 pt-8">
-          <p className="text-sm text-zinc-500">
-            Last Updated: June 2026
-          </p>
-        </div>
-      </div>
-    </div>
+      <LegalSection n={5} title="Contact">
+        <p>Questions about this Privacy Policy can be sent to:</p>
+        <p className="pt-1">
+          <a
+            href="mailto:princeroveev@gmail.com"
+            className="font-mono text-sm tracking-tight"
+          >
+            princeroveev@gmail.com
+          </a>
+        </p>
+      </LegalSection>
+    </LegalPage>
   );
 }

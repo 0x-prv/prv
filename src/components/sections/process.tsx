@@ -1,13 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { display } from "@/components/ui/Type";
+import { ActionButton } from "@/components/ui/ActionButton";
+import { cardH3, display } from "@/components/ui/Type";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 
-const metal =
-  "bg-gradient-to-b from-white via-zinc-200 to-zinc-500 bg-clip-text text-transparent";
 
 const steps = [
   {
@@ -81,7 +80,7 @@ export function Process() {
         className="pointer-events-none absolute left-[10%] top-[15%] h-[min(60vw,480px)] w-[min(60vw,480px)] rounded-full blur-3xl"
         style={{
           background:
-            "color-mix(in oklab, var(--page-accent, #22d3ee) 10%, transparent)",
+            "color-mix(in oklab, var(--page-accent, #ff6a3d) 10%, transparent)",
         }}
       />
 
@@ -94,19 +93,14 @@ export function Process() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="mx-auto max-w-3xl text-center"
         >
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-zinc-500">
-            My Process
-          </p>
+          <PageHeader
+            centered
+            eyebrow="My Process"
+            thin="From the first idea"
+            bold="to something real."
+          />
 
-          <h2
-            className={`${display} ${metal} mt-4 text-[clamp(2rem,5vw,3.5rem)] uppercase leading-[1.1] tracking-[0.01em]`}
-          >
-            From The First Idea
-            <br />
-            To Something Real.
-          </h2>
-
-          <div className="mx-auto mt-6 max-w-2xl space-y-4 text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">
+          <div className="mx-auto mt-7 max-w-2xl space-y-4 text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">
             <p>
               I don&apos;t see a project as simply a list of features to
               build. Every product starts with a problem, an idea, or a
@@ -155,10 +149,10 @@ export function Process() {
                   </p>
 
                   <div className="min-w-0 flex-1 text-left">
-                    <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
+                    <p className="font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
                       {step.label}
                     </p>
-                    <h3 className="mt-1 truncate text-lg font-semibold text-white sm:text-xl">
+                    <h3 className={`${cardH3} mt-1.5 text-balance`}>
                       {step.title}
                     </h3>
                   </div>
@@ -200,41 +194,22 @@ export function Process() {
           transition={{ duration: 0.6, ease: "easeOut" }}
           className="mt-20 text-center"
         >
-          <h3
-            className={`${display} ${metal} text-[clamp(1.75rem,4vw,2.75rem)] uppercase leading-[1.1]`}
-          >
-            Built To Move Forward.
-          </h3>
+          <PageHeader
+            centered
+            size="section"
+            bold="Built to move forward."
+            description="The process may begin with a simple idea, but the goal is always the same: turn that idea into something useful, functional, and ready for the real world."
+          />
 
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8">
-            The process may begin with a simple idea, but the goal is
-            always the same: turn that idea into something useful,
-            functional, and ready for the real world.
+          <p className="mt-10 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-zinc-500">
+            Have an idea in mind?
           </p>
 
-          <p className="mt-8 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-500">
-            Have An Idea In Mind?
-          </p>
-
-          <Link
-            href="/contact"
-            className="mx-auto mt-4 flex w-fit items-center gap-3 rounded-sm bg-gradient-to-b from-zinc-100 to-zinc-400 px-6 py-3 text-xs font-semibold uppercase tracking-[0.18em] text-black shadow-[0_12px_30px_-12px_rgba(255,255,255,0.35)] transition duration-300 hover:-translate-y-0.5"
-          >
-            Let&apos;s Build Something Real
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              className="h-4 w-4"
-            >
-              <path
-                d="M7 17 17 7M8 7h9v9"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </Link>
+          <div className="mt-4 flex justify-center">
+            <ActionButton href="/contact" variant="primary">
+              Let&apos;s Build Something Real
+            </ActionButton>
+          </div>
         </motion.div>
       </div>
     </section>

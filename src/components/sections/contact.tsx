@@ -1,6 +1,8 @@
 "use client";
 
 import { CONTACTS as contacts } from "@/lib/constants";
+import { cardH3 } from "@/components/ui/Type";
+import { PageHeader } from "@/components/ui/PageHeader";
 
 export function Contact() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -30,26 +32,23 @@ ${message}
   return (
     <section id="contact" className="px-4 py-20 sm:px-6 sm:py-28">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-16 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[var(--page-accent)] sm:text-sm">
-            Contact
-          </p>
-
-          <h2 className="mt-4 text-4xl font-bold text-white sm:text-5xl">
-            Get In Touch
-          </h2>
-
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-zinc-400 sm:text-lg">
-            Need a website for your business or startup? Let&apos;s build
-            something modern and professional together.
-          </p>
-        </div>
+        <PageHeader
+          centered
+          className="mb-16"
+          eyebrow="Contact"
+          thin="Get in"
+          bold="Touch."
+          description={
+            <>
+              Need a website for your business or startup? Let&apos;s build
+              something modern and professional together.
+            </>
+          }
+        />
 
         <div className="grid gap-6 lg:grid-cols-2 lg:gap-8">
           <div className="rounded-[2rem] border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-9">
-            <h3 className="text-2xl font-bold text-white sm:text-3xl">
-              Send me a message
-            </h3>
+            <h3 className={cardH3}>Send me a message</h3>
 
             <p className="mt-2 text-sm text-zinc-400 sm:text-base">
               Fill out the form below and I&apos;ll get back to you as soon as
@@ -101,11 +100,7 @@ ${message}
 
               <button
                 type="submit"
-                className="w-full rounded-xl py-4 font-semibold text-black shadow-lg transition-transform duration-300 hover:-translate-y-0.5"
-                style={{
-                  backgroundColor: "var(--page-accent)",
-                  boxShadow: "0 12px 32px -8px var(--page-accent)",
-                }}
+                className="w-full rounded-md bg-gradient-to-r from-[var(--accent-from)] to-[var(--accent-to)] py-4 font-mono text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-black shadow-[0_14px_40px_-12px_var(--accent-from)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_50px_-10px_var(--accent-to)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--accent-from)]"
               >
                 Send Message
               </button>
@@ -113,9 +108,7 @@ ${message}
           </div>
 
           <div className="rounded-[2rem] border border-white/10 bg-white/[0.03] p-7 shadow-2xl shadow-black/40 backdrop-blur-2xl sm:p-9">
-            <h3 className="text-2xl font-bold text-white sm:text-3xl">
-              Let&apos;s Connect
-            </h3>
+            <h3 className={cardH3}>Let&apos;s Connect</h3>
 
             <p className="mt-4 text-sm leading-7 text-zinc-400 sm:text-base">
               I&apos;m available for freelance web development projects,
