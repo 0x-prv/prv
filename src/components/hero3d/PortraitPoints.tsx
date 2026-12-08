@@ -3,8 +3,11 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import type { HeroLayout } from "./heroLayout";
+import { heroBridge } from "./heroBridge";
+import { FRAME, type HeroLayout } from "./heroLayout";
+import { MAX_RIPPLES, packRipples, pointerPx } from "./rippleStore";
 import { portraitFrag, portraitVert } from "./shaders/portraitPoints";
+import { rippleUniforms } from "./shaders/ripple";
 import type { SharedState } from "./sharedState";
 import { useImageSampler } from "./useImageSampler";
 
@@ -13,21 +16,14 @@ type Props = {
   rows: number;
   pointSize: number;
   shared: SharedState;
-  tint?: string;
-  wakeTint?: string;
 };
 
-export function PortraitPoints({
-  layout,
-  rows,
-  pointSize,
-  shared,
-  tint = "#ff6b7e",
-  wakeTint = "#ff2f4a",
-}: Props) {
+export function PortraitPoints({ layout, rows, pointSize, shared }: Props) {
   const data = useImageSampler({ layout, rows });
   const matRef = useRef<THREE.ShaderMaterial>(null);
   const intro = useRef(0);
+  const packed = useMemo(() => new Float32Array(MAX_RIPPLES * 3).fill(-1), []);
+  const amp = useRef(0);
 
   const uniforms = useMemo(
     () => ({
@@ -36,14 +32,11 @@ export function PortraitPoints({
       uPointer: { value: new THREE.Vector2() },
       uSize: { value: pointSize },
       uDpr: { value: 1 },
-      uLensCentre: { value: new THREE.Vector2(99, 99) },
-      uTrailCentre: { value: new THREE.Vector2(99, 99) },
-      uTrailStrength: { value: 0 },
-      uDiscR: { value: 0.3 },
-      uTint: { value: new THREE.Color(tint) },
-      uWakeTint: { value: new THREE.Color(wakeTint) },
+      uHeroRect: { value: new THREE.Vector4(0, 0, 0, 0) },
+      uHalfVis: { value: new THREE.Vector2(1, 1) },
+      ...rippleUniforms(),
     }),
-    [pointSize, tint, wakeTint]
+    [pointSize]
   );
 
   useFrame((state, delta) => {
@@ -55,10 +48,23 @@ export function PortraitPoints({
     m.uniforms.uTime.value = state.clock.elapsedTime;
     m.uniforms.uDpr.value = state.gl.getPixelRatio();
     m.uniforms.uPointer.value.copy(shared.pointer);
-    m.uniforms.uLensCentre.value.copy(shared.lensCentre);
-    m.uniforms.uTrailCentre.value.copy(shared.trailCentre);
-    m.uniforms.uTrailStrength.value = shared.trailStrength.current;
-    m.uniforms.uDiscR.value = shared.discR.current;
+
+    // The halftone is displaced in page pixels, so it needs to know where it
+    // currently sits on the page and how its own units map onto it.
+    const r = heroBridge.rect;
+    m.uniforms.uHeroRect.value.set(r.x, r.y, r.w, r.h);
+    m.uniforms.uHalfVis.value.set(
+      layout.halfX / FRAME.overscan,
+      layout.halfY / FRAME.overscan
+    );
+
+    packRipples(packed);
+    m.uniforms.uRipples.value = packed;
+    amp.current += (pointerPx.amp - amp.current) * (1 - Math.pow(0.02, delta));
+    m.uniforms.uPointerAmp.value = amp.current;
+    const pp = m.uniforms.uPointerPx.value as [number, number];
+    pp[0] = pointerPx.x;
+    pp[1] = pointerPx.y;
   });
 
   const geomKey = data ? data.count : 0;

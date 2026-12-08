@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { DOT_PITCH } from "./DotFieldBackdrop";
 import { StaticPortrait } from "./StaticPortrait";
 
 // Next 16 only allows ssr:false inside a Client Component, which is why this
@@ -34,11 +35,12 @@ export function HeroCanvasLazy() {
     mq.addEventListener("change", sync);
 
     const small = window.innerWidth < 1024;
+    // One row per grid cell down the hero, so the portrait's halftone lands
+    // on the same pitch as the background dot field rather than near it.
+    const rows = Math.round((window.innerHeight * 1.06) / DOT_PITCH);
     setTier({
-      // Dense enough that the dots merge into tone at arm's length, with the
-      // points small enough that the lattice never resolves as a grid.
-      rows: small ? 400 : 700,
-      pointSize: small ? 1.12 : 1.14,
+      rows: Math.max(60, rows),
+      pointSize: DOT_PITCH,
       lensPx: small ? 124 : 250,
       // Touch devices have no cursor, so the lens drifts on its own path.
       drift: window.matchMedia("(hover: none)").matches,

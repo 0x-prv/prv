@@ -23,6 +23,7 @@ uniform vec2  uCentre;   // lens centre, world units (= px, centre origin)
 uniform vec2  uTrail;    // lagged centre: the far end of the wake
 uniform float uR;        // lens radius, px
 uniform float uStrength; // 0..1 wake strength, from lens speed
+uniform float uMotion;   // 0..1, fades out ~0.5s after the lens stops
 uniform float uTime;
 uniform vec3  uHalo;
 uniform vec3  uWake;
@@ -70,7 +71,8 @@ void main() {
 
   // Thin the dots out as the field fades, so the edge dissolves into grain
   // rather than ending at a visible boundary.
-  float field = clamp(halo * 0.85 + wake, 0.0, 1.4);
+  // The whole haze, halo included, only exists while the lens is moving.
+  float field = clamp(halo * 0.85 + wake, 0.0, 1.4) * uMotion;
   float keep = step(rnd, clamp(field * 1.15, 0.0, 1.0));
 
   float a = dot1 * keep * clamp(field, 0.0, 1.0) * 0.9;

@@ -6,6 +6,13 @@ import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { heroBridge } from "./heroBridge";
 import { ASSET, visibleCrop } from "./heroLayout";
+import {
+  MAX_RIPPLES,
+  packRipples,
+  pointerPx,
+  wireRippleInput,
+} from "./rippleStore";
+import { rippleUniforms } from "./shaders/ripple";
 import { hazeFrag, hazeVert } from "./shaders/lensHaze";
 import { overlayLensFrag, overlayLensVert } from "./shaders/overlayLens";
 
@@ -24,7 +31,10 @@ function Lens({ texture }: { texture: THREE.Texture }) {
   const trail = useRef(new THREE.Vector2(0, 0));
   const target = useRef(new THREE.Vector2(0, 0));
   const strength = useRef(0);
+  const motion = useRef(0);
   const seen = useRef(false);
+  const packed = useMemo(() => new Float32Array(MAX_RIPPLES * 3).fill(-1), []);
+  const pAmp = useRef(0);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -59,6 +69,7 @@ function Lens({ texture }: { texture: THREE.Texture }) {
       uCa: { value: 0.016 },
       uLineCol: { value: new THREE.Color("#ff5a46") },
       uLineStrength: { value: 0.4 },
+      ...rippleUniforms(),
     }),
     [texture, r]
   );
@@ -70,6 +81,7 @@ function Lens({ texture }: { texture: THREE.Texture }) {
       uTrail: { value: new THREE.Vector2() },
       uR: { value: r },
       uStrength: { value: 0 },
+      uMotion: { value: 0 },
       uTime: { value: 0 },
       uHalo: { value: new THREE.Color("#ff6b7e") },
       uWake: { value: new THREE.Color("#ff2f4a") },
@@ -80,6 +92,10 @@ function Lens({ texture }: { texture: THREE.Texture }) {
   useFrame((state, delta) => {
     // Frame-rate independent easing: the lens lags the cursor, the trail
     // lags the lens, and the gap between them is the wake.
+    packRipples(packed);
+    pAmp.current +=
+      (pointerPx.amp - pAmp.current) * (1 - Math.pow(0.02, delta));
+
     centre.current.lerp(target.current, 1 - Math.pow(0.0025, delta));
     trail.current.lerp(centre.current, 1 - Math.pow(0.08, delta));
 
@@ -87,6 +103,16 @@ function Lens({ texture }: { texture: THREE.Texture }) {
     const want = Math.min(1, gap / r);
     const ease = want > strength.current ? 0.25 : 0.06;
     strength.current += (want - strength.current) * ease;
+
+    // Motion gate for the haze: snaps up the moment the lens moves, then
+    // decays with a ~0.45s time constant so the red fades out behind it
+    // rather than switching off the instant the cursor stops.
+    const moving = centre.current.distanceTo(target.current) > 0.4 ? 1 : 0;
+    const gate = Math.max(moving, Math.min(1, gap / (r * 0.5)));
+    motion.current =
+      gate > motion.current
+        ? gate
+        : motion.current + (gate - motion.current) * (1 - Math.pow(0.02, delta));
 
     const m = mesh.current;
     if (m) m.position.set(centre.current.x, centre.current.y, 0);
@@ -103,6 +129,11 @@ function Lens({ texture }: { texture: THREE.Texture }) {
       lm.uniforms.uHeroRect.value.set(hero.x, hero.y, hero.w, hero.h);
       lm.uniforms.uHeroLive.value = hero.live ? 1 : 0;
       lm.uniforms.uCrop.value.set(crop.x, crop.y, crop.w, crop.h);
+      lm.uniforms.uRipples.value = packed;
+      lm.uniforms.uPointerAmp.value = pAmp.current;
+      const lp = lm.uniforms.uPointerPx.value as [number, number];
+      lp[0] = pointerPx.x;
+      lp[1] = pointerPx.y;
     }
 
     const hm = hazeMat.current;
@@ -111,6 +142,7 @@ function Lens({ texture }: { texture: THREE.Texture }) {
       hm.uniforms.uCentre.value.copy(centre.current);
       hm.uniforms.uTrail.value.copy(trail.current);
       hm.uniforms.uStrength.value = strength.current;
+      hm.uniforms.uMotion.value = motion.current;
       hm.uniforms.uTime.value = state.clock.elapsedTime;
     }
   });
@@ -170,6 +202,8 @@ function Scene() {
  */
 export function LensOverlay() {
   const [on, setOn] = useState(false);
+
+  useEffect(() => wireRippleInput(), []);
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");

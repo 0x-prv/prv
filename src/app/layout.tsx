@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
-import { FilmGrainBackdrop } from "@/components/hero3d/FilmGrainBackdrop";
+import { DotFieldBackdrop } from "@/components/hero3d/DotFieldBackdrop";
 import { MobileLegalFooter } from "@/components/layout/MobileLegalFooter";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { SITE } from "@/lib/constants";
@@ -33,7 +33,7 @@ export default function RootLayout({
       }
     >
       <body className="min-h-full overflow-x-hidden bg-[#0b0a0c] font-sans text-white">
-        <FilmGrainBackdrop />
+        <DotFieldBackdrop />
         <Sidebar projectCount={projects.length} />
         <div className="relative z-10 transition-[padding] duration-300 ease-out lg:pl-[var(--sidebar-w)]">
           <main className="min-h-screen">{children}</main>

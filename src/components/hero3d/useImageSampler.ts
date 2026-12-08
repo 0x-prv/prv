@@ -21,22 +21,13 @@ type Options = {
   contrast?: number;
   /** Tone pivot. Below 0.5 it throws more of the range toward white. */
   pivot?: number;
-  /**
-   * Lowest keep-rate, in the black of the hoodie and hair. This is not only
-   * a silhouette control: the lens wake recolours existing grains rather
-   * than spawning its own, so wherever the floor is near zero the wake has
-   * nothing to draw on and simply vanishes. It has to stay high enough that
-   * the shadows keep a visible sand field for the streak to light up.
-   */
-  floorP?: number;
-  /** Exponent on the keep-rate. >1 widens the gap between lit and shadow. */
-  densityPow?: number;
+  /** Cells dimmer than this carry no dot at all, keeping the blacks clean. */
+  cutoff?: number;
   depth?: number;
 };
 
 /** Supersample factor for the offscreen read, so jittered taps have detail. */
 const SS = 2;
-const TAU = Math.PI * 2;
 
 /**
  * Draws the framed crop into an offscreen canvas, then takes one jittered
@@ -60,8 +51,7 @@ export function useImageSampler({
   gamma = 0.62,
   contrast = 1.5,
   pivot = 0.3,
-  floorP = 0.2,
-  densityPow = 0.95,
+  cutoff = 0.06,
   depth = 0.3,
 }: Options) {
   const [data, setData] = useState<SampledPortrait | null>(null);
@@ -134,17 +124,10 @@ export function useImageSampler({
       const seeds: number[] = [];
 
       for (let gy = 0; gy < rows; gy++) {
-        // Half-cell row offset: a hex lattice has no row or column to read as
-        // a line, which a square grid always does however hard it is jittered.
-        const hex = gy & 1 ? 0.5 : 0;
-
         for (let gx = 0; gx < cols; gx++) {
-          // Isotropic disc jitter, so no artefact survives along either axis.
-          const ang = Math.random() * TAU;
-          const rad = Math.sqrt(Math.random()) * 0.62;
-          const fx = (gx + 0.5 + hex + Math.cos(ang) * rad) / cols;
-          const fy = (gy + 0.5 + Math.sin(ang) * rad) / rows;
-          if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) continue;
+          // Dead centre of the cell. A halftone's regularity is the effect.
+          const fx = (gx + 0.5) / cols;
+          const fy = (gy + 0.5) / rows;
 
           const { lum: raw, alpha } = sample(fx, fy);
           if (alpha < 0.45) continue;
@@ -153,10 +136,9 @@ export function useImageSampler({
           let lum = pivot + (lifted - pivot) * contrast;
           lum = Math.min(1, Math.max(0, lum));
 
-          // Density is the tone. The floor keeps a thin scatter over the
-          // black hoodie so the shoulders still read as a silhouette.
-          const keep = floorP + (1 - floorP) * Math.pow(lum, densityPow);
-          if (Math.random() > keep) continue;
+          // No dot at all below the cutoff, so the blacks stay black rather
+          // than filling with dots too small to see but not to dirty.
+          if (lum < cutoff) continue;
 
           const wx = (fx * 2 - 1) * layout.halfX;
           const wy = (1 - fy * 2) * layout.halfY;
@@ -193,7 +175,7 @@ export function useImageSampler({
     return () => {
       cancelled = true;
     };
-  }, [layout, rows, gamma, contrast, pivot, floorP, densityPow, depth]);
+  }, [layout, rows, gamma, contrast, pivot, cutoff, depth]);
 
   return data;
 }
