@@ -4,8 +4,8 @@ uniform float uTime;
 uniform vec2  uPointer;
 uniform float uSize;
 uniform float uDpr;
-uniform vec3  uLens;
-uniform float uLensR;
+uniform vec2  uLensCentre;
+uniform float uDiscR;
 
 attribute vec3  aTarget;
 attribute float aLum;
@@ -23,21 +23,22 @@ void main() {
   vec3 pos = mix(position, aTarget, t);
   pos.z += sin(uTime * 0.6 + aSeed * 6.2831) * 0.004;
 
-  // Depth-weighted parallax: lit (forward) points travel further.
-  float depth = aTarget.z + 0.17;
-  pos.xy += uPointer * depth * 0.09;
+  // Only the depth-dependent residual lives here; the bulk of the parallax is
+  // on the group, which the lens shares, so the two stay aligned.
+  float depth = aTarget.z + 0.15;
+  pos.xy += uPointer * depth * 0.03;
 
   vec4 mv = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mv;
 
-  float d = distance(pos.xy, uLens.xy);
-  vLensMix = 1.0 - smoothstep(uLensR * 0.25, uLensR * 1.15, d);
+  float d = distance(pos.xy, uLensCentre);
+  vLensMix = 1.0 - smoothstep(uDiscR * 0.55, uDiscR * 2.3, d);
   vLum = aLum;
 
-  // uDpr is the raw pixel ratio; the z term normalises to 1.0 at the plane so
-  // perspective only subtly changes size. Result lands around 2-4 device px.
+  // Normalised so a point on the plane sits at ~1.0; perspective then only
+  // nudges size. Lands around 1.5-2.6 device px: fine sand, not confetti.
   float persp = 3.2 / max(0.001, -mv.z);
-  gl_PointSize = uSize * (0.45 + aLum) * uDpr * persp * (0.55 + t * 0.45);
+  gl_PointSize = uSize * (0.72 + aLum * 0.55) * uDpr * persp * (0.6 + t * 0.4);
 }
 `;
 
@@ -50,12 +51,13 @@ varying float vLensMix;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
-  float alpha = smoothstep(0.5, 0.12, d);
+  float alpha = smoothstep(0.5, 0.1, d);
   if (alpha < 0.01) discard;
 
-  vec3 base = mix(vec3(0.46), vec3(1.0), vLum);
-  vec3 col = mix(base, uTint, vLensMix * 0.75);
+  // Near-white at the highlights, deep grey in shadow: contrast on the face.
+  vec3 base = mix(vec3(0.21), vec3(0.91), pow(vLum, 0.85));
+  vec3 col = mix(base, uTint, vLensMix * 0.45);
 
-  gl_FragColor = vec4(col, alpha * (0.40 + vLum * 0.60));
+  gl_FragColor = vec4(col, alpha * (0.34 + vLum * 0.66));
 }
 `;

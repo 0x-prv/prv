@@ -201,3 +201,27 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+/* Hero intro: copy resolves out of a blur as the particles converge. */
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    filter: blur(16px);
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
+.hero-rise {
+  animation: hero-rise 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .animate-marquee {
+    animation: none;
+  }
+}

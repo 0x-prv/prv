@@ -11,19 +11,26 @@ export function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-[100svh] items-center px-5 py-16 sm:px-8 lg:px-10"
+      className="relative flex min-h-[100svh] items-center overflow-hidden px-5 py-16 sm:px-8 lg:px-10"
     >
-      {/* One canvas, repositioned per breakpoint, so only one WebGL context exists. */}
-      <div className="pointer-events-none absolute left-1/2 top-[9%] h-[40vh] w-[min(86vw,23rem)] -translate-x-1/2 lg:left-auto lg:right-0 lg:top-0 lg:h-full lg:w-[54%] lg:translate-x-0">
-        <HeroCanvasLazy src={SITE.avatar} />
+      {/* One canvas, repositioned per breakpoint, so only one WebGL context
+          exists. Flush to the top/right/bottom edges: the portrait bleeds. */}
+      <div className="pointer-events-none absolute right-0 top-0 h-[46vh] w-[min(80vw,21rem)] lg:h-full lg:w-[56%]">
+        <HeroCanvasLazy />
       </div>
 
-      <div className="relative z-10 w-full pt-[44vh] lg:max-w-[48%] lg:pt-0">
-        <p className="mb-5 font-mono text-[0.65rem] uppercase tracking-[0.28em] text-[color:var(--accent-from)] sm:text-xs">
+      <div className="relative z-10 w-full pt-[42vh] lg:max-w-[46%] lg:pt-0">
+        <p
+          className="hero-rise mb-5 font-mono text-[0.65rem] uppercase tracking-[0.28em] text-[color:var(--accent-from)] sm:text-xs"
+          style={{ animationDelay: "0.15s" }}
+        >
           Freelance Web Designer &middot; Developer
         </p>
 
-        <h1 className="text-[clamp(2.5rem,7.4vw,6rem)] leading-[0.9] tracking-[-0.04em]">
+        <h1
+          className="hero-rise text-[clamp(2.5rem,7.4vw,6rem)] leading-[0.9] tracking-[-0.04em]"
+          style={{ animationDelay: "0.3s" }}
+        >
           <span className={`block text-white ${displayThin}`}>
             Designed by a human.
           </span>
@@ -32,13 +39,19 @@ export function Hero() {
           </span>
         </h1>
 
-        <p className="mt-7 max-w-md text-pretty text-sm leading-7 text-zinc-400 sm:text-base">
+        <p
+          className="hero-rise mt-7 max-w-md text-pretty text-sm leading-7 text-zinc-400 sm:text-base"
+          style={{ animationDelay: "0.5s" }}
+        >
           I design &amp; build clean, fast, responsive websites that merge
           strategy, aesthetics, and technology, and turn visitors into
           customers.
         </p>
 
-        <div className="mt-9 flex flex-wrap items-center gap-4">
+        <div
+          className="hero-rise mt-9 flex flex-wrap items-center gap-4"
+          style={{ animationDelay: "0.66s" }}
+        >
           <ActionButton href="/projects" variant="primary">
             View My Work
           </ActionButton>
@@ -47,7 +60,10 @@ export function Hero() {
           </ActionButton>
         </div>
 
-        <div className="mt-10 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2">
+        <div
+          className="hero-rise mt-10 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2"
+          style={{ animationDelay: "0.82s" }}
+        >
           <span
             aria-hidden
             className="h-1.5 w-1.5 rounded-full bg-[color:var(--accent-from)]"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PLANE } from "./heroLayout";
+import { ASSET, type HeroLayout } from "./heroLayout";
 
 export type SampledPortrait = {
   positions: Float32Array;
@@ -12,84 +12,134 @@ export type SampledPortrait = {
 };
 
 type Options = {
-  src: string;
-  /** Sampling grid resolution; higher means denser stippling. */
-  grid: number;
+  layout: HeroLayout | null;
+  /** Sample rows across the plane height; columns follow the aspect. */
+  rows: number;
   /** <1 lifts shadows so a dark hoodie still resolves as dots. */
   gamma?: number;
-  /** Fraction of the very darkest cells to thin out, purely for stipple texture. */
+  /** Contrast applied after the lift, which is what makes the face pop. */
+  contrast?: number;
+  /** Share of the deepest shadow cells dropped, for stipple texture. */
   darkThin?: number;
   depth?: number;
 };
 
+/** Supersample factor for the offscreen read, so jittered taps have detail. */
+const SS = 2;
+
 /**
- * Draws the portrait into an offscreen canvas, reads luminance per grid cell
- * and builds the point attributes. Depth comes from luminance, since there is
- * no depth map: lit areas sit forward, shadow falls back.
+ * Draws the framed crop into an offscreen canvas, then takes one jittered
+ * sample per grid cell. Stratified jitter is what kills the visible lattice:
+ * density stays even but no two neighbours line up, so it reads as sand
+ * stipple rather than a screen-door.
  */
 export function useImageSampler({
-  src,
-  grid,
-  gamma = 0.42,
-  darkThin = 0.18,
-  depth = 0.34,
+  layout,
+  rows,
+  gamma = 0.52,
+  contrast = 1.4,
+  darkThin = 0.34,
+  depth = 0.3,
 }: Options) {
   const [data, setData] = useState<SampledPortrait | null>(null);
 
   useEffect(() => {
+    if (!layout) return;
     let cancelled = false;
     const img = new Image();
     img.crossOrigin = "anonymous";
-    img.src = src;
+    img.src = ASSET.src;
 
-    img.onload = () => {
+    const build = () => {
       if (cancelled) return;
 
+      const cols = Math.max(2, Math.round(rows * layout.aspect));
+      const cw = cols * SS;
+      const ch = rows * SS;
+
       const canvas = document.createElement("canvas");
-      canvas.width = grid;
-      canvas.height = grid;
+      canvas.width = cw;
+      canvas.height = ch;
       const ctx = canvas.getContext("2d", { willReadFrequently: true });
       if (!ctx) return;
-      ctx.drawImage(img, 0, 0, grid, grid);
-      const { data: px } = ctx.getImageData(0, 0, grid, grid);
+
+      // Transform rather than drawImage's source rect: the crop may reach
+      // slightly outside the asset, and a transform resolves that to
+      // transparency instead of clipping the whole draw.
+      const { crop } = layout;
+      const sx = cw / (crop.w * ASSET.width);
+      const sy = ch / (crop.h * ASSET.height);
+      ctx.imageSmoothingQuality = "high";
+      ctx.setTransform(
+        sx,
+        0,
+        0,
+        sy,
+        -crop.x * ASSET.width * sx,
+        -crop.y * ASSET.height * sy
+      );
+      ctx.drawImage(img, 0, 0, ASSET.width, ASSET.height);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      const { data: px } = ctx.getImageData(0, 0, cw, ch);
+
+      const sample = (fx: number, fy: number) => {
+        // Bilinear, so luminance varies smoothly between jittered neighbours.
+        const x = Math.min(cw - 1.001, Math.max(0, fx * cw - 0.5));
+        const y = Math.min(ch - 1.001, Math.max(0, fy * ch - 0.5));
+        const x0 = x | 0;
+        const y0 = y | 0;
+        const tx = x - x0;
+        const ty = y - y0;
+        let lum = 0;
+        let alpha = 0;
+        for (let j = 0; j < 2; j++) {
+          for (let i = 0; i < 2; i++) {
+            const w = (i ? tx : 1 - tx) * (j ? ty : 1 - ty);
+            const o = ((y0 + j) * cw + (x0 + i)) * 4;
+            lum +=
+              w * (0.2126 * px[o] + 0.7152 * px[o + 1] + 0.0722 * px[o + 2]);
+            alpha += w * px[o + 3];
+          }
+        }
+        return { lum: lum / 255, alpha: alpha / 255 };
+      };
 
       const positions: number[] = [];
       const targets: number[] = [];
       const luminance: number[] = [];
       const seeds: number[] = [];
 
-      for (let y = 0; y < grid; y++) {
-        for (let x = 0; x < grid; x++) {
-          const i = (y * grid + x) * 4;
-          const a = px[i + 3] / 255;
-          if (a < 0.4) continue;
+      for (let gy = 0; gy < rows; gy++) {
+        for (let gx = 0; gx < cols; gx++) {
+          // Stratified jitter: one tap per cell, placed anywhere inside it.
+          const fx = (gx + 0.5 + (Math.random() - 0.5) * 0.98) / cols;
+          const fy = (gy + 0.5 + (Math.random() - 0.5) * 0.98) / rows;
 
-          const raw =
-            (0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2]) / 255;
-          // 74% of this portrait's opaque pixels sit under 0.1 luminance (the
-          // hoodie), so lift hard. Alpha already separates subject from
-          // background - luminance only drives brightness, size and depth.
+          const { lum: raw, alpha } = sample(fx, fy);
+          if (alpha < 0.45) continue;
+
           const lifted = Math.pow(raw, gamma);
-          const lum = Math.min(1, Math.max(0, (lifted - 0.02) / 0.96));
+          let lum = 0.5 + (lifted - 0.5) * contrast;
+          lum = Math.min(1, Math.max(0, (lum - 0.02) / 0.96));
 
-          // Thin only the deepest shadow, for stipple texture rather than culling.
-          if (lum < 0.18 && Math.random() < darkThin) continue;
+          // Thin only the deepest shadow: texture, not culling.
+          if (lum < 0.16 && Math.random() < darkThin) continue;
 
-          const u = x / (grid - 1);
-          const v = y / (grid - 1);
-          const wx = (u * 2 - 1) * PLANE.half;
-          const wy = (1 - v * 2) * PLANE.half;
+          const wx = (fx * 2 - 1) * layout.halfX;
+          const wy = (1 - fy * 2) * layout.halfY;
           const wz = (lum - 0.5) * depth;
 
           targets.push(wx, wy, wz);
-          // Start scattered on a sphere shell; the intro eases these to target.
+
+          // Scattered on a shell for the intro; kept in front of the camera.
           const theta = Math.random() * Math.PI * 2;
           const phi = Math.acos(2 * Math.random() - 1);
-          const r = 2.2 + Math.random() * 2.6;
+          const r = 1.8 + Math.random() * 1.6;
           positions.push(
             r * Math.sin(phi) * Math.cos(theta),
             r * Math.sin(phi) * Math.sin(theta),
-            r * Math.cos(phi) * 0.6
+            r * Math.cos(phi) * 0.45
           );
           luminance.push(lum);
           seeds.push(Math.random());
@@ -105,10 +155,13 @@ export function useImageSampler({
       });
     };
 
+    if (img.complete && img.naturalWidth) build();
+    else img.onload = build;
+
     return () => {
       cancelled = true;
     };
-  }, [src, grid, gamma, darkThin, depth]);
+  }, [layout, rows, gamma, contrast, darkThin, depth]);
 
   return data;
 }

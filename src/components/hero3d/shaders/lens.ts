@@ -1,75 +1,95 @@
 export const lensVert = /* glsl */ `
-varying vec3 vWorld;
+uniform vec3  uLensPos;
+uniform float uLensR;
+
+varying vec3 vLocal;
 varying vec3 vNrm;
 
 void main() {
-  vec4 wp = modelMatrix * vec4(position, 1.0);
-  vWorld = wp.xyz;
-  vNrm = normalize(mat3(modelMatrix) * normal);
-  gl_Position = projectionMatrix * viewMatrix * wp;
+  // Rebuild the sphere point in the portrait group's own space. The mesh is a
+  // child of that group, so this matches its transform exactly and the lens
+  // inherits the head tilt and parallax for free.
+  vLocal = uLensPos + position * uLensR;
+  vNrm = normalize(normal);
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `;
 
 export const lensFrag = /* glsl */ `
 uniform sampler2D uTex;
-uniform vec3  uCam;
-uniform vec3  uAccent;
-uniform float uHalf;
-uniform float uOnPortrait;
-uniform float uTime;
+uniform vec3  uCamLocal;
+uniform vec3  uLensPos;
+uniform float uLensR;
+uniform vec2  uHalf;
+uniform vec4  uCrop;
+uniform float uBarrel;
+uniform float uCa;
 
-varying vec3 vWorld;
+varying vec3 vLocal;
 varying vec3 vNrm;
+
+/** Plane xy in group space to asset uv (textures upload with flipY). */
+vec2 planeToUv(vec2 p) {
+  vec2 a = p / uHalf * 0.5 + 0.5;
+  float u = uCrop.x + a.x * uCrop.z;
+  float vTop = uCrop.y + (1.0 - a.y) * uCrop.w;
+  return vec2(u, 1.0 - vTop);
+}
+
+/** Where a ray from the camera through p lands on the portrait plane z = 0. */
+vec2 toPlane(vec3 p) {
+  vec3 d = p - uCamLocal;
+  return uCamLocal.xy + d.xy * (-uCamLocal.z / d.z);
+}
 
 void main() {
   vec3 N = normalize(vNrm);
-  vec3 V = normalize(vWorld - uCam);
+  vec3 V = normalize(vLocal - uCamLocal);
   float fres = pow(1.0 - clamp(dot(-V, N), 0.0, 1.0), 3.0);
 
-  // The portrait plane sits just behind the sphere, so true refraction would
-  // magnify it into abstraction. Sample roughly 1:1 instead and displace along
-  // the surface normal: reads as a lens bulge while staying recognisable.
-  vec2 baseUv = (vWorld.xy / uHalf) * 0.5 + 0.5;
-  baseUv.y = 1.0 - baseUv.y;
+  // The exact point of the portrait this pixel looks through: 1:1, upright,
+  // and aligned with the particles because both live in the same space.
+  vec2 hit = toPlane(vLocal);
 
-  float bulge = 0.05 + fres * 0.09;
-  vec2 dir = N.xy;
+  // Lens footprint on the plane, for a normalised radius across the disc.
+  vec2 centre = toPlane(uLensPos);
+  float discR = uLensR * (uCamLocal.z / (uCamLocal.z - uLensPos.z));
+  vec2 rel = hit - centre;
+  float r = clamp(length(rel) / max(discR, 1e-4), 0.0, 1.0);
 
-  // Per-channel displacement; the split widens at the rim for rainbow edges.
-  vec2 uvR = baseUv - dir * bulge * 0.90;
-  vec2 uvG = baseUv - dir * bulge;
-  vec2 uvB = baseUv - dir * bulge * 1.10;
+  // Gentle barrel: a touch of magnification toward the rim, no fisheye.
+  vec2 warped = centre + rel * (1.0 - uBarrel * r * r);
 
-  float inside =
-    step(0.0, uvG.x) * step(uvG.x, 1.0) *
-    step(0.0, uvG.y) * step(uvG.y, 1.0);
+  // Chromatic split confined to the rim, so the centre stays clean.
+  float rim = smoothstep(0.76, 1.0, r);
+  vec2 dir = rel / max(length(rel), 1e-4);
+  vec2 ca = dir * discR * uCa * rim;
 
-  vec3 img = vec3(
-    texture2D(uTex, clamp(uvR, 0.0, 1.0)).r,
-    texture2D(uTex, clamp(uvG, 0.0, 1.0)).g,
-    texture2D(uTex, clamp(uvB, 0.0, 1.0)).b
-  );
-  // Same shadow lift as the points, so the lens reveals a readable face.
-  img = pow(max(img, 0.0), vec3(0.5)) * 1.04;
+  vec4 g = texture2D(uTex, planeToUv(warped));
+  float rC = texture2D(uTex, planeToUv(warped - ca)).r;
+  float bC = texture2D(uTex, planeToUv(warped + ca)).b;
 
-  // A few thin contour lines, suppressed in the darkest areas so they do not
-  // scribble over the background.
-  float lum = dot(img, vec3(0.299, 0.587, 0.114));
-  float bands = fract(lum * 5.0 - uTime * 0.03);
-  float line = smoothstep(0.972, 0.998, bands) * smoothstep(0.07, 0.26, lum);
-  vec3 contour = mix(uAccent, vec3(1.0, 0.25, 0.12), 0.45) * line * 0.5;
+  // Clean and bright: a light lift only, no fill, no contour scribble.
+  vec3 img = clamp(pow(max(vec3(rC, g.g, bC), 0.0), vec3(0.76)) * 1.14, 0.0, 1.0);
 
-  // Glossy black when the lens is off the portrait.
-  vec3 gloss = vec3(0.02);
-  float spec = pow(max(dot(reflect(V, N), normalize(vec3(0.4, 0.8, 0.6))), 0.0), 48.0);
-  gloss += vec3(spec * 0.8);
+  // Glossy black marble, seen only where the portrait is not.
+  vec3 R = reflect(V, N);
+  float key = pow(max(dot(R, normalize(vec3(0.38, 0.72, 0.58))), 0.0), 72.0);
+  float wrap = pow(max(dot(R, normalize(vec3(-0.55, 0.25, 0.8))), 0.0), 14.0);
+  vec3 gloss = vec3(0.014) + vec3(key) * 0.95 + vec3(0.1, 0.1, 0.12) * wrap * 0.5;
+  gloss += vec3(0.09, 0.09, 0.11) * fres;
 
-  float onImg = inside * uOnPortrait;
-  vec3 col = mix(gloss, img + contour, onImg);
+  float onImg = smoothstep(0.3, 0.72, g.a);
+  vec3 col = mix(gloss, img, onImg);
 
-  // Thin accent rim in both states.
-  col += uAccent * pow(fres, 2.5) * mix(0.95, 0.45, onImg);
+  // A thin rainbow at the very rim, and nowhere else.
+  float ring = smoothstep(0.9, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
+  vec3 spectral = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.19) + r * 26.0);
+  col += spectral * ring * 0.16;
 
-  gl_FragColor = vec4(col, mix(0.90, 0.97, onImg));
+  // Edge definition, kept well below the image brightness.
+  col += vec3(1.0) * pow(fres, 3.0) * mix(0.3, 0.1, onImg);
+
+  gl_FragColor = vec4(col, 1.0);
 }
 `;

@@ -3,22 +3,21 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { PLANE } from "./heroLayout";
+import type { HeroLayout } from "./heroLayout";
 import { lensFrag, lensVert } from "./shaders/lens";
+import type { SharedState } from "./sharedState";
 
 type Props = {
   texture: THREE.Texture;
-  lens: THREE.Vector3;
-  lensRadius: { current: number };
-  accent?: string;
+  layout: HeroLayout;
+  shared: SharedState;
 };
 
-export function CursorLens({
-  texture,
-  lens,
-  lensRadius,
-  accent = "#ff6a3d",
-}: Props) {
+/**
+ * Rendered as a child of the portrait group, so the head tilt and parallax
+ * apply to the sphere and the particles alike and the two never drift apart.
+ */
+export function CursorLens({ texture, layout, shared }: Props) {
   const meshRef = useRef<THREE.Mesh>(null);
   const matRef = useRef<THREE.ShaderMaterial>(null);
   const { camera } = useThree();
@@ -26,35 +25,51 @@ export function CursorLens({
   const uniforms = useMemo(
     () => ({
       uTex: { value: texture },
-      uCam: { value: new THREE.Vector3() },
-      uAccent: { value: new THREE.Color(accent) },
-      uHalf: { value: PLANE.half },
-      uOnPortrait: { value: 1 },
-      uTime: { value: 0 },
+      uCamLocal: { value: new THREE.Vector3() },
+      uLensPos: { value: new THREE.Vector3() },
+      uLensR: { value: 0.3 },
+      uHalf: { value: new THREE.Vector2(layout.halfX, layout.halfY) },
+      uCrop: {
+        value: new THREE.Vector4(
+          layout.crop.x,
+          layout.crop.y,
+          layout.crop.w,
+          layout.crop.h
+        ),
+      },
+      uBarrel: { value: 0.1 },
+      uCa: { value: 0.016 },
     }),
-    [texture, accent]
+    [texture, layout]
   );
 
-  useFrame((state) => {
+  useFrame(() => {
     const mesh = meshRef.current;
     const m = matRef.current;
     if (!mesh || !m) return;
 
-    mesh.position.copy(lens);
-    mesh.scale.setScalar(lensRadius.current);
-    m.uniforms.uCam.value.copy(camera.position);
-    m.uniforms.uTime.value = state.clock.elapsedTime;
+    mesh.position.copy(shared.lens);
+    mesh.scale.setScalar(shared.lensRadius.current);
+
+    m.uniforms.uLensPos.value.copy(shared.lens);
+    m.uniforms.uLensR.value = shared.lensRadius.current;
+    // The camera expressed in the group's space: the shader's ray-cast needs
+    // both ends of the ray in the same frame as the plane.
+    const parent = mesh.parent;
+    if (parent) {
+      m.uniforms.uCamLocal.value.copy(camera.position);
+      parent.worldToLocal(m.uniforms.uCamLocal.value);
+    }
   });
 
   return (
-    <mesh ref={meshRef} renderOrder={2}>
-      <sphereGeometry args={[1, 64, 64]} />
+    <mesh ref={meshRef} renderOrder={1}>
+      <sphereGeometry args={[1, 96, 96]} />
       <shaderMaterial
         ref={matRef}
         uniforms={uniforms}
         vertexShader={lensVert}
         fragmentShader={lensFrag}
-        transparent
       />
     </mesh>
   );

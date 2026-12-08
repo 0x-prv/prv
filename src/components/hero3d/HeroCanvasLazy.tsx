@@ -9,13 +9,13 @@ import { StaticPortrait } from "./StaticPortrait";
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false });
 
 type Tier = {
-  grid: number;
+  rows: number;
   pointSize: number;
   lensPx: number;
   drift: boolean;
 };
 
-export function HeroCanvasLazy({ src }: { src: string }) {
+export function HeroCanvasLazy() {
   const ref = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   const [active, setActive] = useState(true);
@@ -30,9 +30,10 @@ export function HeroCanvasLazy({ src }: { src: string }) {
 
     const small = window.innerWidth < 1024;
     setTier({
-      grid: small ? 160 : 280,
-      pointSize: small ? 1.5 : 1.7,
-      lensPx: small ? 190 : 280,
+      rows: small ? 260 : 460,
+      pointSize: small ? 1.25 : 1.35,
+      lensPx: small ? 170 : 250,
+      // Touch devices have no cursor, so the lens drifts on its own path.
       drift: window.matchMedia("(hover: none)").matches,
     });
 
@@ -61,15 +62,14 @@ export function HeroCanvasLazy({ src }: { src: string }) {
     <div ref={ref} className="absolute inset-0">
       {showCanvas ? (
         <HeroCanvas
-          src={src}
-          grid={tier.grid}
+          rows={tier.rows}
           pointSize={tier.pointSize}
           lensPx={tier.lensPx}
           drift={tier.drift}
           active={active}
         />
       ) : (
-        <StaticPortrait src={src} />
+        <StaticPortrait />
       )}
     </div>
   );
