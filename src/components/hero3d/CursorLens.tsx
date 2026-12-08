@@ -41,6 +41,8 @@ export function CursorLens({ texture, layout, shared }: Props) {
       uCa: { value: 0.016 },
       uTexel: { value: new THREE.Vector2(1 / ASSET.width, 1 / ASSET.height) },
       uSharp: { value: 0.55 },
+      uLineCol: { value: new THREE.Color("#ff5a46") },
+      uLineStrength: { value: 0.4 },
     }),
     [texture, layout]
   );

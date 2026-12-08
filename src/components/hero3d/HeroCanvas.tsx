@@ -5,7 +5,15 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { CursorLens } from "./CursorLens";
-import { ASSET, CAM, LENS_Z, heroLayout } from "./heroLayout";
+import { heroBridge } from "./heroBridge";
+import {
+  ASSET,
+  CAM,
+  FRAME,
+  LENS_Z,
+  heroLayout,
+  type HeroLayout,
+} from "./heroLayout";
 import { PortraitPoints } from "./PortraitPoints";
 import type { SharedState } from "./sharedState";
 
@@ -111,7 +119,74 @@ function Controller({
     );
     shared.discR.current =
       shared.lensRadius.current * (s.origin.z / (s.origin.z - shared.lens.z));
+
+    // The wake. trailCentre chases the live centre far more slowly than the
+    // lens chases the cursor, so the segment between them is the path just
+    // travelled. Normalising that gap by the footprint radius gives a
+    // strength that rises with speed and falls back to zero at rest.
+    shared.trailCentre.lerp(shared.lensCentre, 1 - Math.pow(0.08, delta));
+    const gap = shared.trailCentre.distanceTo(shared.lensCentre);
+    const wakeTarget = Math.min(1, gap / Math.max(1e-4, shared.discR.current));
+    // Rises fast so a flick registers, falls slowly so the streak lingers.
+    const wakeEase = wakeTarget > shared.trailStrength.current ? 0.25 : 0.06;
+    shared.trailStrength.current +=
+      (wakeTarget - shared.trailStrength.current) * wakeEase;
+
   });
+
+  return null;
+}
+
+/**
+ * Projects the portrait plane's visible corners through the hero camera each
+ * frame and publishes the resulting viewport rect. Doing it by projection
+ * rather than arithmetic means parallax, head tilt and page scroll are all
+ * already accounted for, so the overlay lens stays registered with the
+ * particles without having to know anything about the hero's transforms.
+ */
+function PublishRect({
+  group,
+  layout,
+}: {
+  group: React.RefObject<THREE.Group | null>;
+  layout: HeroLayout;
+}) {
+  const { camera, gl, size } = useThree();
+  const corner = useRef(new THREE.Vector3());
+
+  useFrame(() => {
+    const g = group.current;
+    if (!g) return;
+    const el = gl.domElement.getBoundingClientRect();
+    if (!el.width || !el.height) return;
+
+    // Visible half-extents: the plane minus its overscan margin.
+    const hx = layout.halfX / FRAME.overscan;
+    const hy = layout.halfY / FRAME.overscan;
+
+    const toScreen = (x: number, y: number) => {
+      corner.current.set(x, y, 0);
+      g.localToWorld(corner.current);
+      corner.current.project(camera);
+      return {
+        x: el.left + ((corner.current.x + 1) / 2) * el.width,
+        y: el.top + ((1 - corner.current.y) / 2) * el.height,
+      };
+    };
+
+    const tl = toScreen(-hx, hy);
+    const br = toScreen(hx, -hy);
+    const r = heroBridge.rect;
+    r.x = tl.x;
+    r.y = tl.y;
+    r.w = br.x - tl.x;
+    r.h = br.y - tl.y;
+    r.live = size.width > 0;
+  });
+
+  useEffect(() => () => {
+    heroBridge.rect.live = false;
+  }, []);
 
   return null;
 }
@@ -150,6 +225,8 @@ function Scene({
       lensRadius: { current: 0.3 },
       lensCentre: new THREE.Vector2(99, 99),
       discR: { current: 0.3 },
+      trailCentre: new THREE.Vector2(99, 99),
+      trailStrength: { current: 0 },
       pointer: new THREE.Vector2(),
     }),
     []
@@ -158,6 +235,7 @@ function Scene({
   return (
     <>
       <Controller shared={shared} group={group} lensPx={lensPx} drift={drift} />
+      <PublishRect group={group} layout={layout} />
       <group ref={group}>
         <PortraitPoints
           layout={layout}
@@ -165,7 +243,9 @@ function Scene({
           pointSize={pointSize}
           shared={shared}
         />
-        <CursorLens texture={texture} layout={layout} shared={shared} />
+        {drift ? (
+          <CursorLens texture={texture} layout={layout} shared={shared} />
+        ) : null}
       </group>
     </>
   );

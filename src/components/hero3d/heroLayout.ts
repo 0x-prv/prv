@@ -21,11 +21,17 @@ export const HEAD = {
 
 export const FRAME = {
   /** Head height as a fraction of the hero height. */
-  headFill: 0.85,
+  headFill: 1.0,
   /** Share of the head pushed past the top edge. */
   topBleed: 0.09,
-  /** Share of the head pushed past the right edge. */
-  rightBleed: 0.1,
+  /**
+   * Share of the head pushed past the right edge. This is what buys the
+   * head its size: the face sits on the left of a three-quarter head, so
+   * the only way to grow the head inside a narrow column is to run more of
+   * the hair off the right. headFill * (1 - rightBleed) must stay under
+   * about 0.77 at this column width or the left edge starts cutting face.
+   */
+  rightBleed: 0.24,
   /** Sampled margin beyond the frustum, so parallax never exposes an edge. */
   overscan: 1.06,
 } as const;
@@ -79,6 +85,25 @@ export function heroLayout(aspect: number): HeroLayout {
 
   const halfY = (visibleHeight() / 2) * FRAME.overscan;
   return { crop, halfX: halfY * aspect, halfY, aspect };
+}
+
+/**
+ * The sub-rect of ASSET actually visible in the hero canvas: the crop with
+ * the overscan margin taken back off. The lens overlay maps screen position
+ * straight into this, so it must stay in step with `heroLayout`.
+ */
+export function visibleCrop(aspect: number): Crop {
+  const assetAspect = ASSET.width / ASSET.height;
+  const headH = HEAD.bottom - HEAD.top;
+  const headW = HEAD.right - HEAD.left;
+  const h = headH / FRAME.headFill;
+  const w = (h * aspect) / assetAspect;
+  return {
+    x: HEAD.right - FRAME.rightBleed * headW - w,
+    y: HEAD.top + FRAME.topBleed * headH,
+    w,
+    h,
+  };
 }
 
 /** Plane xy (world, group-local) to asset uv, with flipY textures in mind. */

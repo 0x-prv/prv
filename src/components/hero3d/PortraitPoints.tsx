@@ -14,6 +14,7 @@ type Props = {
   pointSize: number;
   shared: SharedState;
   tint?: string;
+  wakeTint?: string;
 };
 
 export function PortraitPoints({
@@ -22,6 +23,7 @@ export function PortraitPoints({
   pointSize,
   shared,
   tint = "#ff6b7e",
+  wakeTint = "#ff2f4a",
 }: Props) {
   const data = useImageSampler({ layout, rows });
   const matRef = useRef<THREE.ShaderMaterial>(null);
@@ -35,10 +37,13 @@ export function PortraitPoints({
       uSize: { value: pointSize },
       uDpr: { value: 1 },
       uLensCentre: { value: new THREE.Vector2(99, 99) },
+      uTrailCentre: { value: new THREE.Vector2(99, 99) },
+      uTrailStrength: { value: 0 },
       uDiscR: { value: 0.3 },
       uTint: { value: new THREE.Color(tint) },
+      uWakeTint: { value: new THREE.Color(wakeTint) },
     }),
-    [pointSize, tint]
+    [pointSize, tint, wakeTint]
   );
 
   useFrame((state, delta) => {
@@ -51,6 +56,8 @@ export function PortraitPoints({
     m.uniforms.uDpr.value = state.gl.getPixelRatio();
     m.uniforms.uPointer.value.copy(shared.pointer);
     m.uniforms.uLensCentre.value.copy(shared.lensCentre);
+    m.uniforms.uTrailCentre.value.copy(shared.trailCentre);
+    m.uniforms.uTrailStrength.value = shared.trailStrength.current;
     m.uniforms.uDiscR.value = shared.discR.current;
   });
 

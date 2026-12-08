@@ -26,7 +26,7 @@ function buildNoiseTiles(): HTMLCanvasElement[] {
       img.data[i + 1] = v;
       img.data[i + 2] = v;
       // Sparse alpha keeps the grain fine rather than a flat grey wash.
-      img.data[i + 3] = Math.random() < 0.5 ? 26 : 0;
+      img.data[i + 3] = Math.random() < 0.58 ? 40 : 0;
     }
     ctx.putImageData(img, 0, 0);
     tiles.push(c);
@@ -77,7 +77,7 @@ export function FilmGrainBackdrop() {
 
       for (const d of dots) {
         const tw = (Math.sin(d.phase + time * d.speed) + 1) * 0.5;
-        ctx.globalAlpha = 0.1 + tw * 0.33;
+        ctx.globalAlpha = 0.12 + tw * 0.4;
         ctx.fillStyle = "#ffffff";
         ctx.beginPath();
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
@@ -146,7 +146,7 @@ export function FilmGrainBackdrop() {
       className="pointer-events-none fixed inset-0 -z-10"
       style={{ backgroundColor: BG }}
     >
-      <canvas ref={canvasRef} className="h-full w-full opacity-70" />
+      <canvas ref={canvasRef} className="h-full w-full opacity-95" />
     </div>
   );
 }

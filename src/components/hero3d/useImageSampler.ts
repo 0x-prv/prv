@@ -21,7 +21,13 @@ type Options = {
   contrast?: number;
   /** Tone pivot. Below 0.5 it throws more of the range toward white. */
   pivot?: number;
-  /** Lowest keep-rate, in the black of the hoodie. Holds the silhouette. */
+  /**
+   * Lowest keep-rate, in the black of the hoodie and hair. This is not only
+   * a silhouette control: the lens wake recolours existing grains rather
+   * than spawning its own, so wherever the floor is near zero the wake has
+   * nothing to draw on and simply vanishes. It has to stay high enough that
+   * the shadows keep a visible sand field for the streak to light up.
+   */
   floorP?: number;
   /** Exponent on the keep-rate. >1 widens the gap between lit and shadow. */
   densityPow?: number;
@@ -54,7 +60,7 @@ export function useImageSampler({
   gamma = 0.62,
   contrast = 1.5,
   pivot = 0.3,
-  floorP = 0.07,
+  floorP = 0.2,
   densityPow = 0.95,
   depth = 0.3,
 }: Options) {

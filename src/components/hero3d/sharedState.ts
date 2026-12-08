@@ -9,5 +9,13 @@ export type SharedState = {
   lensCentre: THREE.Vector2;
   /** Radius of that footprint, for the particle tint halo. */
   discR: { current: number };
+  /**
+   * A heavily lagged copy of `lensCentre`. The gap between the two is the
+   * path the lens has just travelled, which is what the red wake is drawn
+   * along; at rest the two converge and the wake disappears on its own.
+   */
+  trailCentre: THREE.Vector2;
+  /** 0..1 wake strength, from how far the lens has outrun `trailCentre`. */
+  trailStrength: { current: number };
   pointer: THREE.Vector2;
 };

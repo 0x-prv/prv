@@ -26,6 +26,8 @@ uniform float uBarrel;
 uniform float uCa;
 uniform vec2  uTexel;
 uniform float uSharp;
+uniform vec3  uLineCol;
+uniform float uLineStrength;
 
 varying vec3 vLocal;
 varying vec3 vNrm;
@@ -97,10 +99,32 @@ void main() {
   float onImg = smoothstep(0.3, 0.72, g.a);
   vec3 col = mix(gloss, img, onImg);
 
+  // Contour lines ruled on the sphere itself. Holding them at constant
+  // latitude on the normal, rather than at constant screen y, is what bows
+  // them: near the equator one reads as a straight rule, off-centre ones
+  // curve with the surface and sell the shape as a sphere.
+  float lat = N.y;
+  float lines = 0.0;
+  lines += (1.0 - smoothstep(0.0, 0.015, abs(lat - 0.33))) * 0.70;
+  lines += (1.0 - smoothstep(0.0, 0.012, abs(lat - 0.01))) * 1.0;
+  lines += (1.0 - smoothstep(0.0, 0.016, abs(lat + 0.35))) * 0.75;
+  // Fade them out at the silhouette, where constant latitude smears wide.
+  lines *= 1.0 - smoothstep(0.86, 1.0, r);
+  col += uLineCol * lines * uLineStrength;
+
   // A thin rainbow at the very rim, and nowhere else.
   float ring = smoothstep(0.93, 0.988, r) * (1.0 - smoothstep(0.988, 1.0, r));
   vec3 spectral = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.19) + r * 26.0);
   col += spectral * ring * 0.10;
+
+  // Specular. A broad wash from the upper left seats the sphere in the page
+  // light, and a tight lobe on top of it is the glass catchlight. Both are
+  // damped but not removed over the portrait, so the glint survives there.
+  vec3 Lk = normalize(vec3(-0.46, 0.64, 0.62));
+  float wash = pow(max(dot(N, Lk), 0.0), 3.2);
+  float glint = pow(max(dot(R, Lk), 0.0), 190.0);
+  col += vec3(1.0, 0.99, 0.97) * wash * mix(0.14, 0.035, onImg);
+  col += vec3(1.0) * glint * mix(0.62, 0.22, onImg);
 
   // Edge definition, kept well below the image brightness.
   col += vec3(1.0) * pow(fres, 3.0) * mix(0.3, 0.1, onImg);
