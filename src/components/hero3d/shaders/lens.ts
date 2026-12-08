@@ -24,6 +24,8 @@ uniform vec2  uHalf;
 uniform vec4  uCrop;
 uniform float uBarrel;
 uniform float uCa;
+uniform vec2  uTexel;
+uniform float uSharp;
 
 varying vec3 vLocal;
 varying vec3 vNrm;
@@ -65,12 +67,25 @@ void main() {
   vec2 dir = rel / max(length(rel), 1e-4);
   vec2 ca = dir * discR * uCa * rim;
 
-  vec4 g = texture2D(uTex, planeToUv(warped));
+  vec2 uvC = planeToUv(warped);
+  vec4 g = texture2D(uTex, uvC);
   float rC = texture2D(uTex, planeToUv(warped - ca)).r;
   float bC = texture2D(uTex, planeToUv(warped + ca)).b;
+  vec3 base = max(vec3(rC, g.g, bC), 0.0);
+
+  // The head is only ~420px tall in the source photograph, so at lens scale
+  // it arrives soft however it is filtered. A small unsharp mask restores the
+  // edge definition that makes it read as a real photograph under glass.
+  vec3 blur = (
+      texture2D(uTex, uvC + vec2( uTexel.x, 0.0)).rgb +
+      texture2D(uTex, uvC + vec2(-uTexel.x, 0.0)).rgb +
+      texture2D(uTex, uvC + vec2(0.0,  uTexel.y)).rgb +
+      texture2D(uTex, uvC + vec2(0.0, -uTexel.y)).rgb
+    ) * 0.25;
+  base = max(base + (base - blur) * uSharp, 0.0);
 
   // Clean and bright: a light lift only, no fill, no contour scribble.
-  vec3 img = clamp(pow(max(vec3(rC, g.g, bC), 0.0), vec3(0.76)) * 1.14, 0.0, 1.0);
+  vec3 img = clamp(pow(base, vec3(0.82)) * 1.08, 0.0, 1.0);
 
   // Glossy black marble, seen only where the portrait is not.
   vec3 R = reflect(V, N);
@@ -83,9 +98,9 @@ void main() {
   vec3 col = mix(gloss, img, onImg);
 
   // A thin rainbow at the very rim, and nowhere else.
-  float ring = smoothstep(0.9, 0.985, r) * (1.0 - smoothstep(0.985, 1.0, r));
+  float ring = smoothstep(0.93, 0.988, r) * (1.0 - smoothstep(0.988, 1.0, r));
   vec3 spectral = 0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.19) + r * 26.0);
-  col += spectral * ring * 0.16;
+  col += spectral * ring * 0.10;
 
   // Edge definition, kept well below the image brightness.
   col += vec3(1.0) * pow(fres, 3.0) * mix(0.3, 0.1, onImg);

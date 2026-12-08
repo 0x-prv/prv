@@ -30,9 +30,11 @@ export function HeroCanvasLazy() {
 
     const small = window.innerWidth < 1024;
     setTier({
-      rows: small ? 260 : 460,
-      pointSize: small ? 1.25 : 1.35,
-      lensPx: small ? 170 : 250,
+      // Dense enough that the dots merge into tone at arm's length, with the
+      // points small enough that the lattice never resolves as a grid.
+      rows: small ? 400 : 700,
+      pointSize: small ? 1.12 : 1.14,
+      lensPx: small ? 124 : 250,
       // Touch devices have no cursor, so the lens drifts on its own path.
       drift: window.matchMedia("(hover: none)").matches,
     });

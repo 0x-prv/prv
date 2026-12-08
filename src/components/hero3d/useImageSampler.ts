@@ -19,26 +19,43 @@ type Options = {
   gamma?: number;
   /** Contrast applied after the lift, which is what makes the face pop. */
   contrast?: number;
-  /** Share of the deepest shadow cells dropped, for stipple texture. */
-  darkThin?: number;
+  /** Tone pivot. Below 0.5 it throws more of the range toward white. */
+  pivot?: number;
+  /** Lowest keep-rate, in the black of the hoodie. Holds the silhouette. */
+  floorP?: number;
+  /** Exponent on the keep-rate. >1 widens the gap between lit and shadow. */
+  densityPow?: number;
   depth?: number;
 };
 
 /** Supersample factor for the offscreen read, so jittered taps have detail. */
 const SS = 2;
+const TAU = Math.PI * 2;
 
 /**
  * Draws the framed crop into an offscreen canvas, then takes one jittered
- * sample per grid cell. Stratified jitter is what kills the visible lattice:
- * density stays even but no two neighbours line up, so it reads as sand
- * stipple rather than a screen-door.
+ * sample per lattice cell.
+ *
+ * Two things kill the screen-door artefact. Rows are offset half a cell, so
+ * the lattice is hexagonal rather than square and has no axis to line up on;
+ * and each tap is displaced by a random angle and radius inside its cell, so
+ * the jitter is isotropic instead of independent x and y (which leaves faint
+ * horizontal and vertical banding). The result reads as fine sand.
+ *
+ * Tone is carried by DENSITY, not by dimming: a cell survives with a
+ * probability set by its luminance, and the survivors are all near-white.
+ * Shading dots down instead would wash the portrait into one flat grey,
+ * because a stipple never covers more than about half its area; varying how
+ * many dots there are is what gives the face real contrast.
  */
 export function useImageSampler({
   layout,
   rows,
-  gamma = 0.52,
-  contrast = 1.4,
-  darkThin = 0.34,
+  gamma = 0.62,
+  contrast = 1.5,
+  pivot = 0.3,
+  floorP = 0.07,
+  densityPow = 0.95,
   depth = 0.3,
 }: Options) {
   const [data, setData] = useState<SampledPortrait | null>(null);
@@ -111,20 +128,29 @@ export function useImageSampler({
       const seeds: number[] = [];
 
       for (let gy = 0; gy < rows; gy++) {
+        // Half-cell row offset: a hex lattice has no row or column to read as
+        // a line, which a square grid always does however hard it is jittered.
+        const hex = gy & 1 ? 0.5 : 0;
+
         for (let gx = 0; gx < cols; gx++) {
-          // Stratified jitter: one tap per cell, placed anywhere inside it.
-          const fx = (gx + 0.5 + (Math.random() - 0.5) * 0.98) / cols;
-          const fy = (gy + 0.5 + (Math.random() - 0.5) * 0.98) / rows;
+          // Isotropic disc jitter, so no artefact survives along either axis.
+          const ang = Math.random() * TAU;
+          const rad = Math.sqrt(Math.random()) * 0.62;
+          const fx = (gx + 0.5 + hex + Math.cos(ang) * rad) / cols;
+          const fy = (gy + 0.5 + Math.sin(ang) * rad) / rows;
+          if (fx < 0 || fx >= 1 || fy < 0 || fy >= 1) continue;
 
           const { lum: raw, alpha } = sample(fx, fy);
           if (alpha < 0.45) continue;
 
           const lifted = Math.pow(raw, gamma);
-          let lum = 0.5 + (lifted - 0.5) * contrast;
-          lum = Math.min(1, Math.max(0, (lum - 0.02) / 0.96));
+          let lum = pivot + (lifted - pivot) * contrast;
+          lum = Math.min(1, Math.max(0, lum));
 
-          // Thin only the deepest shadow: texture, not culling.
-          if (lum < 0.16 && Math.random() < darkThin) continue;
+          // Density is the tone. The floor keeps a thin scatter over the
+          // black hoodie so the shoulders still read as a silhouette.
+          const keep = floorP + (1 - floorP) * Math.pow(lum, densityPow);
+          if (Math.random() > keep) continue;
 
           const wx = (fx * 2 - 1) * layout.halfX;
           const wy = (1 - fy * 2) * layout.halfY;
@@ -161,7 +187,7 @@ export function useImageSampler({
     return () => {
       cancelled = true;
     };
-  }, [layout, rows, gamma, contrast, darkThin, depth]);
+  }, [layout, rows, gamma, contrast, pivot, floorP, densityPow, depth]);
 
   return data;
 }

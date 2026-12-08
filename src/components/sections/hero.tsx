@@ -15,7 +15,9 @@ export function Hero() {
     >
       {/* One canvas, repositioned per breakpoint, so only one WebGL context
           exists. Flush to the top/right/bottom edges: the portrait bleeds. */}
-      <div className="pointer-events-none absolute right-0 top-0 h-[46vh] w-[min(80vw,21rem)] lg:h-full lg:w-[56%]">
+      <div
+        className="pointer-events-none absolute right-0 top-0 h-[46vh] w-[min(80vw,21rem)] [mask-image:linear-gradient(to_bottom,#000_68%,transparent_98%)] lg:h-full lg:w-[56%] lg:[mask-image:none]"
+      >
         <HeroCanvasLazy />
       </div>
 

@@ -32,13 +32,14 @@ void main() {
   gl_Position = projectionMatrix * mv;
 
   float d = distance(pos.xy, uLensCentre);
-  vLensMix = 1.0 - smoothstep(uDiscR * 0.55, uDiscR * 2.3, d);
+  vLensMix = 1.0 - smoothstep(uDiscR * 0.5, uDiscR * 1.95, d);
   vLum = aLum;
 
   // Normalised so a point on the plane sits at ~1.0; perspective then only
-  // nudges size. Lands around 1.5-2.6 device px: fine sand, not confetti.
+  // nudges size. Grain size barely tracks luminance now that density carries
+  // the tone, so the stipple stays one even material of fine sand.
   float persp = 3.2 / max(0.001, -mv.z);
-  gl_PointSize = uSize * (0.72 + aLum * 0.55) * uDpr * persp * (0.6 + t * 0.4);
+  gl_PointSize = uSize * (0.80 + aLum * 0.45) * uDpr * persp * (0.6 + t * 0.4);
 }
 `;
 
@@ -51,13 +52,19 @@ varying float vLensMix;
 void main() {
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
-  float alpha = smoothstep(0.5, 0.1, d);
+  // Solid core with just enough falloff to antialias a ~2px sprite. A long
+  // falloff would throw away most of each grain's coverage and leave the
+  // whole portrait dim however dense the stipple gets.
+  float alpha = smoothstep(0.5, 0.36, d);
   if (alpha < 0.01) discard;
 
-  // Near-white at the highlights, deep grey in shadow: contrast on the face.
-  vec3 base = mix(vec3(0.21), vec3(0.91), pow(vLum, 0.85));
-  vec3 col = mix(base, uTint, vLensMix * 0.45);
+  // Density already carries the tone, so every surviving grain is close to
+  // #e8e8e8 (0.910). Shadow grains are only slightly duller, which keeps the
+  // sand looking like one material rather than a grey-to-white gradient.
+  float shade = pow(vLum, 0.5);
+  vec3 base = mix(vec3(0.38), vec3(0.910, 0.910, 0.910), shade);
+  vec3 col = mix(base, uTint, vLensMix * 0.40);
 
-  gl_FragColor = vec4(col, alpha * (0.34 + vLum * 0.66));
+  gl_FragColor = vec4(col, alpha * (0.72 + shade * 0.28));
 }
 `;

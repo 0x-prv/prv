@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as THREE from "three";
 import { CursorLens } from "./CursorLens";
-import { ASSET, CAM, LENS_Z, heroLayout, visibleHeight } from "./heroLayout";
+import { ASSET, CAM, LENS_Z, heroLayout } from "./heroLayout";
 import { PortraitPoints } from "./PortraitPoints";
 import type { SharedState } from "./sharedState";
 
@@ -58,11 +58,15 @@ function Controller({
 
     if (drift) {
       // No pointer on touch: trace a slow path across the portrait instead.
+      // The path is bounded by the frame at the lens plane less the lens's
+      // own radius, so on a narrow phone canvas it never wanders off-screen.
       const t = state.clock.elapsedTime;
-      const span = visibleHeight() * 0.3;
+      const halfH = Math.tan((CAM.fov * Math.PI) / 360) * (CAM.z - LENS_Z);
+      const halfW = halfH * (size.width / Math.max(1, size.height));
+      const r = shared.lensRadius.current * 1.08;
       target.current.set(
-        Math.sin(t * 0.21) * span * 0.9,
-        Math.cos(t * 0.16) * span,
+        Math.sin(t * 0.21) * Math.max(0, halfW - r) * 0.88,
+        Math.cos(t * 0.16) * Math.max(0, halfH - r) * 0.8,
         LENS_Z
       );
       shared.pointer.set(Math.sin(t * 0.21) * 0.4, Math.cos(t * 0.16) * 0.3);

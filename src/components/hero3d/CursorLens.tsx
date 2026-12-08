@@ -3,7 +3,7 @@
 import { useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import type { HeroLayout } from "./heroLayout";
+import { ASSET, type HeroLayout } from "./heroLayout";
 import { lensFrag, lensVert } from "./shaders/lens";
 import type { SharedState } from "./sharedState";
 
@@ -39,6 +39,8 @@ export function CursorLens({ texture, layout, shared }: Props) {
       },
       uBarrel: { value: 0.1 },
       uCa: { value: 0.016 },
+      uTexel: { value: new THREE.Vector2(1 / ASSET.width, 1 / ASSET.height) },
+      uSharp: { value: 0.55 },
     }),
     [texture, layout]
   );
