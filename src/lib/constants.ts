@@ -19,7 +19,13 @@ import { MdEmail } from "react-icons/md";
 
 export const SITE = {
   name: "Prince Villanueva",
+  fullName: "Prince Rovee Villanueva",
   subtitle: "Web Designer & Developer",
+  role: "AI Full Stack Engineer",
+  focus: ["Web3", "AI", "Blockchain Systems"],
+  email: "princeroveev@gmail.com",
+  location: "Manila, Philippines",
+  url: "https://www.princeroveevillanueva.site",
   wordmark: "PRV Web Design",
   /** 1024px WebP derivative of aboutme.png (55KB vs 1.5MB original). */
   avatar: "/images/profile/aboutme-hero-1024.webp",
@@ -108,3 +114,20 @@ export const LEGAL_LINKS = [
   { label: "Privacy", href: "/privacy-policy" },
   { label: "Refund policy", href: "/refund-policy" },
 ] as const;
+
+/** Top bar navigation for the redesigned shell. */
+/** Sections of the one-page home, in scroll order; ids match the sections. */
+export const SECTION_NAV = [
+  { id: "home", label: "Home" },
+  { id: "work", label: "Work" },
+  { id: "services", label: "Services" },
+  { id: "process", label: "Process" },
+  { id: "about", label: "About" },
+  { id: "contact", label: "Contact" },
+] as const;
+
+/** Same order as links, for places that need plain hrefs (the footer). */
+export const PRIMARY_NAV = SECTION_NAV.filter((s) => s.id !== "home").map((s) => ({
+  label: s.label,
+  href: `/#${s.id}`,
+}));

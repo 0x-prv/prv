@@ -1,14 +1,15 @@
 import type { ReactNode } from "react";
-import { accentGradient, displayBlack, displayThin } from "./Type";
+import { Reveal } from "@/components/site/Reveal";
 
 type Props = {
+  /** Accepted for compatibility; no longer rendered. */
   eyebrow?: string;
-  /** Hairline first line. Omit for a single-line header. */
+  /** Upright first line. Omit for a single-line header. */
   thin?: string;
-  /** Heavy second line, and the only required one. */
+  /** Serif italic second line, and the only required one. */
   bold: string;
   description?: ReactNode;
-  /** Renders the heavy line in the orange-to-pink gradient. */
+  /** Kept for API compatibility; the editorial system no longer uses it. */
   gradient?: boolean;
   centered?: boolean;
   /** `page` for a route's own title, `section` for a band inside one. */
@@ -18,19 +19,13 @@ type Props = {
 };
 
 /**
- * The two-line contrast headline used at the top of every page and section:
- * hairline first line, heavy second line. The hero sets this pattern and
- * everything else follows it, so the whole site reads as one type system.
- *
- * `bold` rather than `thin` is the required prop: a single-line header should
- * land as the heavy accent line, not as a stray hairline.
+ * Editorial headline used across the site: an upright Geist line followed by
+ * a Newsreader italic line, each revealed from behind a mask.
  */
 export function PageHeader({
-  eyebrow,
   thin,
   bold,
   description,
-  gradient = true,
   centered = false,
   size = "page",
   as: Tag = "h2",
@@ -38,39 +33,33 @@ export function PageHeader({
 }: Props) {
   const scale =
     size === "page"
-      ? "text-[clamp(2.4rem,7vw,5.5rem)]"
-      : "text-[clamp(1.875rem,4.6vw,3.25rem)]";
+      ? "text-[clamp(2.8rem,8.4vw,7.5rem)]"
+      : "text-[clamp(2.1rem,5vw,4rem)]";
 
   return (
-    <header className={`${centered ? "mx-auto text-center" : ""} ${className}`}>
-      {eyebrow ? (
-        <p className="mb-5 font-mono text-[0.65rem] uppercase tracking-[0.28em] text-[color:var(--accent-from)]">
-          {eyebrow}
-        </p>
-      ) : null}
-
-      <Tag className={`${scale} text-balance leading-[0.92] tracking-[-0.035em]`}>
+    <Reveal amount={0.1} className={`${centered ? "mx-auto text-center" : ""} ${className}`}>
+      <Tag className={`${scale} text-balance font-medium leading-[0.95] tracking-[-0.05em] text-bone`}>
         {thin ? (
-          <span className={`block text-white ${displayThin}`}>{thin}</span>
+          <span className="reveal-line">
+            <span>{thin}</span>
+          </span>
         ) : null}
-        <span
-          className={`block ${displayBlack} ${
-            gradient ? accentGradient : "text-white"
-          }`}
-        >
-          {bold}
+        <span className="reveal-line">
+          <span className="font-serif-italic text-bone/85" style={{ ["--d" as string]: "0.08s" }}>
+            {bold}
+          </span>
         </span>
       </Tag>
 
       {description ? (
-        <p
-          className={`mt-6 max-w-2xl text-pretty text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8 ${
+        <div
+          className={`mt-8 max-w-[58ch] text-pretty text-[1.02rem] leading-[1.7] text-mist ${
             centered ? "mx-auto" : ""
           }`}
         >
           {description}
-        </p>
+        </div>
       ) : null}
-    </header>
+    </Reveal>
   );
 }

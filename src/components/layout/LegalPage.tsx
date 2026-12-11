@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MonoLabel, legalH2 } from "@/components/ui/Type";
+import { legalH2 } from "@/components/ui/Type";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 /**
@@ -22,7 +22,7 @@ export function LegalPage({
   children: ReactNode;
 }) {
   return (
-    <div className="px-5 py-16 sm:px-8 sm:py-20 lg:px-10">
+    <div className="shell pb-24 pt-[calc(var(--header-h)+4rem)] lg:pt-[calc(var(--header-h)+6rem)]">
       <div className="mx-auto max-w-3xl">
         <PageHeader
           as="h1"
@@ -33,9 +33,9 @@ export function LegalPage({
         />
 
         {updated ? (
-          <MonoLabel className="mt-8 border-t border-white/10 pt-6">
-            Last updated &middot; {updated}
-          </MonoLabel>
+          <p className="mt-10 border-t border-[color:var(--line)] pt-6 text-[0.85rem] text-mist">
+            Last updated {updated}
+          </p>
         ) : null}
 
         <div className="mt-14 space-y-12">{children}</div>
@@ -46,7 +46,6 @@ export function LegalPage({
 
 /** One numbered clause. */
 export function LegalSection({
-  n,
   title,
   children,
 }: {
@@ -55,14 +54,10 @@ export function LegalSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 sm:grid-cols-[3.5rem_1fr] sm:gap-6">
-      <p className="font-mono text-sm tabular-nums text-[color:var(--accent-from)] sm:pt-1">
-        {String(n).padStart(2, "0")}
-      </p>
-
+    <section>
       <div className="min-w-0">
         <h2 className={legalH2}>{title}</h2>
-        <div className="mt-3 space-y-3 text-sm leading-7 text-zinc-400 sm:text-base sm:leading-8 [&_a]:text-white [&_a]:underline [&_a]:underline-offset-4 [&_li]:marker:text-zinc-600 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+        <div className="mt-3 space-y-3 text-sm leading-7 text-mist sm:text-base sm:leading-8 [&_a]:text-bone [&_a]:underline [&_a]:underline-offset-4 [&_li]:marker:text-mist [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
           {children}
         </div>
       </div>

@@ -40,56 +40,7 @@ export const services = [
   },
 ];
 
-export const projects = [
- {
-  title: "First 3D Portfolio",
-  type: "3D Website",
-  description:
-    "An immersive 3D portfolio experience built with Three.js, blending interactive scenes with smooth navigation to showcase projects in a unique way.",
-  tags: ["3D", "Three.js", "Portfolio"],
-  gif: "/images/projects/3Dportfolio.gif",
-},
-  {
-    title: "Bobby Hood",
-    type: "Web App",
-    description:
-      "Independent Next.js project with a cinematic, outlaw-inspired aesthetic.",
-    tags: ["Next.js", "UI/UX"],
-    gif: "/images/projects/bobbyhood.gif",
-  },
-  {
-    title: "Makeup Artist Portfolio",
-    type: "Portfolio Website",
-    description:
-      "Clean, elegant portfolio site built for a makeup artist to showcase their work.",
-    tags: ["Portfolio", "Design"],
-    gif: "/images/projects/Makeupartistport.gif",
-  },
-  {
-    title: "OwlScope",
-    type: "Blockchain Intelligence",
-    description:
-      "Subscription SaaS platform for on-chain analytics across the Solana ecosystem.",
-    tags: ["SaaS", "Solana", "Analytics"],
-    gif: "/images/projects/Owlscope.gif",
-  },
-  {
-    title: "TAKTIKA",
-    type: "Hackathon Project",
-    description:
-      "Next.js + Node.js monorepo built for a sports market intelligence hackathon.",
-    tags: ["Hackathon", "Next.js", "Node.js"],
-    gif: "/images/projects/taktika.gif",
-  },
-  {
-    title: "UGC Portfolio",
-    type: "Creator Portfolio",
-    description:
-      "Portfolio site built to showcase user-generated content work and case studies.",
-    tags: ["Portfolio", "UGC"],
-    gif: "/images/projects/UGCportfolio.gif",
-  },
-];
+export { projects } from "./projects";
 
 export const processSteps = [
   {

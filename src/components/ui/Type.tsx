@@ -49,7 +49,7 @@ export function Eyebrow({
 }
 
 /** Heading for a numbered clause on the legal pages. */
-export const legalH2 = `${displayBlack} text-lg tracking-[-0.01em] text-white sm:text-xl`;
+export const legalH2 = "text-[1.35rem] font-medium tracking-[-0.03em] text-bone sm:text-[1.6rem]";
 
 /** Card and panel heading, one step below a section header. */
 export const cardH3 = `${displayBlack} text-lg uppercase leading-none tracking-[-0.01em] sm:text-xl`;

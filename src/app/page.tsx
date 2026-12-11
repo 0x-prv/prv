@@ -1,15 +1,23 @@
-import { LensOverlayLazy } from "@/components/hero3d/LensOverlayLazy";
-import { FeaturedWork } from "@/components/sections/featured-work";
-import { Hero } from "@/components/sections/hero";
-import TechMarquee from "@/components/Techmarquee";
+import { AboutSection } from "@/components/about/AboutSection";
+import { ContactSection } from "@/components/contact/ContactSection";
+import { Capabilities } from "@/components/home/Capabilities";
+import { Hero } from "@/components/home/Hero";
+import { ProcessStrip } from "@/components/home/ProcessStrip";
+import { StackMarquee } from "@/components/home/StackMarquee";
+import { Statement } from "@/components/home/Statement";
+import { WorkSection } from "@/components/home/WorkSection";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <TechMarquee />
-      <FeaturedWork />
-      <LensOverlayLazy />
+      <Statement />
+      <WorkSection />
+      <StackMarquee />
+      <Capabilities />
+      <ProcessStrip />
+      <AboutSection />
+      <ContactSection />
     </>
   );
 }
