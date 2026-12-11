@@ -2,6 +2,8 @@
  * One full-screen pass draws the whole hero: a dot-grid ground, the portrait
  * as a stochastic stipple, an ember dot haze that trails the lens, and the
  * lens itself, a glass sphere that shows the smooth photograph underneath.
+ * A click sends water ripples through the dots, and the lens leaves a rose
+ * stain on the portrait wherever it has just been.
  * Everything is worked out in CSS pixels so the dot pitch is identical on
  * every screen density.
  */
@@ -25,6 +27,8 @@ uniform float uLensR;    // current lens radius, css px
 uniform float uHaze;     // 0..1, how fast the lens is moving
 uniform float uReveal;   // 0..1 intro
 uniform float uTime;
+uniform vec3  uTrail[TRAIL];  // recent lens positions: x, y, birth time
+uniform vec3  uRip[RIPS];     // click ripples: x, y, start time
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -58,8 +62,45 @@ float segDist(vec2 p, vec2 a, vec2 b) {
   return length(p - a - ab * t);
 }
 
+/** Water ripples: displacement in css px (xy) and crest brightness (z). */
+vec3 ripples(vec2 p) {
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < RIPS; i++) {
+    vec3 r = uRip[i];
+    float age = uTime - r.z;
+    if (r.z < 0.0 || age < 0.0 || age > 3.2) continue;
+    vec2 d = p - r.xy;
+    float dist = length(d);
+    float front = age * 640.0;
+    float x = dist - front;
+    // A short train of waves behind the front, fading with age and distance.
+    float env = exp(-x * x / 9000.0) * exp(-age * 0.95) * smoothstep(0.0, 24.0, dist);
+    float w = sin(x * 0.075) * env;
+    acc.xy += (d / max(dist, 1e-3)) * w * 9.0;
+    acc.z += max(w, 0.0) * env;
+  }
+  return acc;
+}
+
+/** Rose stain left behind on the portrait along the lens' recent path. */
+float stain(vec2 p, float R) {
+  float s = 0.0;
+  for (int i = 0; i < TRAIL; i++) {
+    vec3 tr = uTrail[i];
+    if (tr.z < 0.0) continue;
+    float age = uTime - tr.z;
+    float fade = 1.0 - smoothstep(0.15, 2.4, age);
+    float d = length(p - tr.xy) / (R * 0.95);
+    s = max(s, exp(-d * d * 1.6) * fade);
+  }
+  return s;
+}
+
 void main() {
-  vec2 p = gl_FragCoord.xy / uDpr;
+  vec2 p0 = gl_FragCoord.xy / uDpr;
+  vec3 rip = ripples(p0);
+  // The whole field is read through the ripple, like dots under water.
+  vec2 p = p0 + rip.xy;
   vec3 col = vec3(0.0);
 
   // Haze field: a ring hugging the lens plus a streak back along its path.
@@ -80,7 +121,10 @@ void main() {
   float cell = 3.0;
   vec2 id = floor(p / cell);
   vec2 centre = (id + 0.5) * cell;
-  vec4 s = portrait(centre);
+  // During the intro each dot is read from a scattered spot that settles home.
+  float scat = 1.0 - uReveal;
+  vec2 jit = (vec2(hash(id + 5.3), hash(id + 8.7)) - 0.5) * scat * scat * 260.0;
+  vec4 s = portrait(centre + jit);
   // The photo is low-key, so stretch its levels before reading tone off it.
   float t = pow(clamp((luma(s.rgb) - 0.02) / 0.5, 0.0, 1.0), 0.62);
   // A floor inside the silhouette so the black shirt still reads as form.
@@ -88,13 +132,19 @@ void main() {
   float h1 = hash(id);
   float h2 = hash(id + 17.0);
   float on = step(h1, density) * step(h2, uReveal * 1.15 - 0.15 + s.a * 0.15);
+  // A faint shimmer: a few dots trade places from moment to moment.
+  float tw = hash(id + floor(uTime * 6.0) * 0.37);
+  on = mix(on, step(h1, density * 0.9 + 0.05), step(tw, 0.035) * s.a);
   float stip = on * dotIn(p, cell, mix(0.62, 1.2, t)) * mix(0.55, 1.0, t);
 
+  // Ripple crests catch the light on the ground too, so the rings read on black.
+  ground = max(ground, dotIn(p, gCell, 1.1) * clamp(rip.z, 0.0, 1.0) * 0.55);
   ground *= 1.0 - s.a;
   float lum = max(ground, stip);
-  // Where the lens has just been, the stipple warms to rose.
-  vec3 ink = mix(vec3(0.93, 0.91, 0.88), vec3(1.0, 0.36, 0.45), clamp(haze * 1.4, 0.0, 0.85));
-  col = ink * lum;
+  // Where the lens is passing or has just been, the stipple warms to rose.
+  float warm = clamp(max(haze * 1.4, stain(p0, R) * 0.8 * s.a), 0.0, 0.85);
+  vec3 ink = mix(vec3(0.93, 0.91, 0.88), vec3(1.0, 0.36, 0.45), warm);
+  col = ink * lum * (1.0 + rip.z * 1.8);
 
   // Ember haze dots on their own lattice, sized by the field.
   float hCell = 5.0;
@@ -109,16 +159,19 @@ void main() {
 
   // Lens.
   if (uLensR > 1.0 && dm < R + 2.0) {
-    vec2 rel = (p - uMouse) / R;
+    vec2 rel = (p0 - uMouse) / R;
     float r = length(rel);
     float r2 = min(r * r, 1.0);
     vec3 N = vec3(rel, sqrt(1.0 - r2));
 
-    // Magnified, with the rim compressing the way a ball of glass does.
+    // Magnified in the middle; toward the rim the glass folds the image back
+    // on itself, so a mirrored band of the face wraps the edge.
     float mag = 1.3;
-    vec2 off = (p - uMouse) / mag * (1.0 + 0.55 * r2 * r2);
-    vec2 sp = uMouse + off;
-    float caAmt = smoothstep(0.7, 1.0, r) * 4.0;
+    float fold = 1.0 - 1.7 * pow(r, 10.0);
+    vec2 off = (p0 - uMouse) / mag * fold;
+    // Ripples inside the lens, a touch stronger than outside.
+    vec2 sp = uMouse + off + rip.xy * 0.9;
+    float caAmt = smoothstep(0.6, 1.0, r) * 7.0;
     vec2 dir = rel / max(r, 1e-3);
     vec4 g = portrait(sp);
     float rC = portrait(sp - dir * caAmt).r;
@@ -127,8 +180,11 @@ void main() {
     // Mostly monochrome so it sits in the page, with a breath of skin tone.
     vec3 mono = vec3(luma(photo));
     photo = mix(mono, photo, 0.3);
-    photo = clamp((photo - 0.04) * 1.18, 0.0, 1.0);
-    photo = pow(photo, vec3(0.85));
+    photo = clamp((photo - 0.03) * 1.32, 0.0, 1.0);
+    photo = pow(photo, vec3(0.78));
+    // Rainbow caustics where the image folds back at the rim.
+    float band = smoothstep(0.86, 0.93, r) * (1.0 - smoothstep(0.95, 0.995, r));
+    photo += (0.5 + 0.5 * cos(vec3(0.0, 2.09, 4.19) + r * 22.0 + atan(rel.y, rel.x) * 2.0)) * band * 0.22;
 
     // Glossy black glass where there is no portrait behind.
     vec3 L = normalize(vec3(-0.45, 0.62, 0.64));
