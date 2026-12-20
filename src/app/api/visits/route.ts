@@ -1,48 +1,30 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { hasRedis, KEYS, LIKED_COOKIE, pipeline } from "@/lib/redis";
 
 /**
- * Site visit counter, stored in Upstash Redis through its REST API (no SDK).
+ * Site visit counter, stored in Upstash Redis (see lib/redis).
  *
  * POST counts the visitor at most once a day, using a cookie to remember
- * them, and returns the running total. Without Redis credentials it answers
- * with a null count, and the sidebar simply leaves the number out.
- *
- * Credentials: the Vercel Upstash integration sets KV_REST_API_URL and
- * KV_REST_API_TOKEN; a direct Upstash setup uses the UPSTASH_* names.
+ * them, and returns the running totals of visits and likes, plus whether
+ * this visitor has liked the site. Without Redis credentials it answers
+ * with null counts, and the sidebar simply leaves the numbers out.
  */
 
-const KEY = "portfolio:visits";
 const COOKIE = "prv_visited";
 const DAY = 60 * 60 * 24;
-
-function credentials() {
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url: url.replace(/\/$/, ""), token } : null;
-}
-
-async function redis(command: "incr" | "get"): Promise<number | null> {
-  const creds = credentials();
-  if (!creds) return null;
-  const res = await fetch(`${creds.url}/${command}/${KEY}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${creds.token}` },
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`Upstash ${command} failed with ${res.status}`);
-  const { result } = (await res.json()) as { result: number | string | null };
-  return result === null ? 0 : Number(result);
-}
+const EMPTY = { count: null, likes: null, liked: false };
 
 export async function POST(request: NextRequest) {
-  if (!credentials()) {
-    return NextResponse.json({ count: null });
-  }
+  if (!hasRedis()) return NextResponse.json(EMPTY);
 
   const seen = request.cookies.has(COOKIE);
+  const liked = request.cookies.has(LIKED_COOKIE);
   try {
-    const count = await redis(seen ? "get" : "incr");
-    const res = NextResponse.json({ count }, { headers: { "Cache-Control": "no-store" } });
+    const [count, likes] = await pipeline([
+      [seen ? "GET" : "INCR", KEYS.visits],
+      ["GET", KEYS.likes],
+    ]);
+    const res = NextResponse.json({ count, likes, liked }, { headers: { "Cache-Control": "no-store" } });
     if (!seen) {
       res.cookies.set(COOKIE, "1", {
         maxAge: DAY,
@@ -54,6 +36,6 @@ export async function POST(request: NextRequest) {
     }
     return res;
   } catch {
-    return NextResponse.json({ count: null }, { status: 502 });
+    return NextResponse.json(EMPTY, { status: 502 });
   }
 }

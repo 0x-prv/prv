@@ -9,7 +9,9 @@ import { useReducedMotion } from "framer-motion";
 import {
   LuArrowUpRight,
   LuFileText,
+  LuEye,
   LuFolderOpen,
+  LuHeart,
   LuHouse,
   LuLayers,
   LuLayoutGrid,
@@ -20,6 +22,8 @@ import {
   LuWorkflow,
 } from "react-icons/lu";
 import { SECTION_NAV, SITE, SOCIALS } from "@/lib/constants";
+
+type Stats = { visits: number; likes: number; liked: boolean };
 
 const AVATAR = "/images/profile/prince-profile.webp";
 type SectionId = (typeof SECTION_NAV)[number]["id"];
@@ -93,7 +97,8 @@ export function SideNav() {
   const onHome = pathname === "/";
   const [active, setActive] = useState<SectionId>("home");
   const [drawer, setDrawer] = useState(false);
-  const [visits, setVisits] = useState<number | null>(null);
+  const [stats, setStats] = useState<Stats | null>(null);
+  const [liking, setLiking] = useState(false);
   const collapsed = useSyncExternalStore(subscribeRail, readRail, () => false);
   const desktop = useSyncExternalStore(
     subscribeDesktop,
@@ -114,14 +119,32 @@ export function SideNav() {
     let cancelled = false;
     fetch("/api/visits", { method: "POST" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { count: number | null } | null) => {
-        if (!cancelled && typeof d?.count === "number") setVisits(d.count);
+      .then((d: { count: number | null; likes: number | null; liked: boolean } | null) => {
+        if (!cancelled && typeof d?.count === "number") {
+          setStats({ visits: d.count, likes: d.likes ?? 0, liked: d.liked });
+        }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
+
+  // Tap to love: update at once, then settle on the server's answer.
+  const toggleLike = () => {
+    if (!stats || liking) return;
+    const before = stats;
+    setStats({ ...before, liked: !before.liked, likes: Math.max(0, before.likes + (before.liked ? -1 : 1)) });
+    setLiking(true);
+    fetch("/api/likes", { method: "POST" })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { likes: number | null; liked: boolean }) => {
+        if (typeof d.likes === "number") setStats((cur) => (cur ? { ...cur, likes: d.likes as number, liked: d.liked } : cur));
+        else setStats(before);
+      })
+      .catch(() => setStats(before))
+      .finally(() => setLiking(false));
+  };
 
   // Scroll spy: the last section whose top has passed 40% of the viewport.
   useEffect(() => {
@@ -202,7 +225,7 @@ export function SideNav() {
         }`}
       >
         {expanded ? (
-          <Full current={current} pathname={pathname} go={go} visits={visits} onToggle={toggle} />
+          <Full current={current} pathname={pathname} go={go} stats={stats} onLike={toggleLike} onToggle={toggle} />
         ) : (
           <Mini current={current} pathname={pathname} go={go} onToggle={toggle} />
         )}
@@ -239,13 +262,15 @@ function Full({
   current,
   pathname,
   go,
-  visits,
+  stats,
+  onLike,
   onToggle,
 }: {
   current: SectionId | null;
   pathname: string;
   go: GoFn;
-  visits: number | null;
+  stats: Stats | null;
+  onLike: () => void;
   onToggle: () => void;
 }) {
   const item = `${itemBase} gap-3.5 px-3.5 py-2.5`;
@@ -263,9 +288,10 @@ function Full({
         {SITE.fullName}
       </p>
       <p className="mt-1.5 text-center text-[0.82rem] text-mist">
-        @{SITE.githubUsername} ·{" "}
-        {visits === null ? "Manila, PH" : `${visits.toLocaleString("en-US")} ${visits === 1 ? "visit" : "visits"}`}
+        @{SITE.githubUsername} · Manila, PH
       </p>
+
+      {stats ? <StatsRow stats={stats} onLike={onLike} /> : null}
 
       <ul className="mt-6 flex justify-center gap-2.5">
         {SOCIALS.map((s) => {
@@ -435,5 +461,46 @@ function Avatar({ size }: { size: string }) {
         <Image src={AVATAR} alt="" fill sizes="96px" className="object-cover" priority />
       </span>
     </span>
+  );
+}
+
+const fmt = (n: number) => n.toLocaleString("en-US");
+
+/** Views and the "tap to love" button, shown once the counters answer. */
+function StatsRow({ stats, onLike }: { stats: Stats; onLike: () => void }) {
+  const { visits, likes, liked } = stats;
+  return (
+    <div className="mt-4">
+      <p className="flex items-center justify-center gap-3 whitespace-nowrap text-[0.8rem] text-mist" aria-live="polite">
+        <span className="inline-flex items-center gap-1.5">
+          <LuEye aria-hidden className="h-[0.95rem] w-[0.95rem]" />
+          <span className="tabular-nums text-bone">{fmt(visits)}</span> {visits === 1 ? "view" : "views"}
+        </span>
+        <span aria-hidden className="h-3 w-px bg-[color:var(--line-strong)]" />
+        <span className="inline-flex items-center gap-1.5">
+          <LuHeart aria-hidden className={`h-[0.95rem] w-[0.95rem] ${liked ? "fill-current text-ember" : ""}`} />
+          <span className="tabular-nums text-bone">{fmt(likes)}</span> {likes === 1 ? "love" : "loves"}
+        </span>
+      </p>
+      <button
+        type="button"
+        onClick={onLike}
+        aria-pressed={liked}
+        title={liked ? "Tap again to take it back" : "Like this portfolio? Tap to love"}
+        data-cursor="hover"
+        className={`group mt-3 flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 text-[0.85rem] transition-[background-color,border-color,color] duration-300 ${
+          liked
+            ? "border-ember/60 bg-ember/15 text-bone"
+            : "border-[color:var(--line-strong)] bg-white/[0.03] text-bone/85 hover:border-ember/60 hover:bg-ember/10 hover:text-bone"
+        }`}
+      >
+        <LuHeart
+          key={liked ? "on" : "off"}
+          aria-hidden
+          className={`h-4 w-4 ${liked ? "like-pop fill-current text-ember" : "group-hover:text-ember"}`}
+        />
+        {liked ? "Loved, thank you!" : "Tap to love"}
+      </button>
+    </div>
   );
 }

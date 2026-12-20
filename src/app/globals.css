@@ -374,3 +374,17 @@ html.has-cursor [data-cursor] {
 html[data-rail="collapsed"] {
   --rail-w: var(--rail-mini);
 }
+
+/* "Tap to love" heart: a quick pop when it fills. */
+@keyframes like-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.45); }
+  65% { transform: scale(0.9); }
+  100% { transform: scale(1); }
+}
+.like-pop {
+  animation: like-pop 0.45s var(--ease-out-expo, ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .like-pop { animation: none; }
+}
