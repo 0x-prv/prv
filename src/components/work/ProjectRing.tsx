@@ -1,12 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { createPortal } from "react-dom";
 import {
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
@@ -30,6 +32,7 @@ const RingTweaks =
     ? dynamic(() => import("./RingTweaks"), { ssr: false, loading: () => null })
     : null;
 
+const noopSubscribe = () => () => {};
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 /** Signed distance from `pos` to card `i`, wrapped into [-N/2, N/2). */
 const wrapOffset = (i: number, pos: number) => mod(i - pos + N / 2, N) - N / 2;
@@ -40,8 +43,18 @@ const smoothstep = (a: number, b: number, x: number) => {
 
 type Geometry = { w: number; h: number; r: number; stepDeg: number; pxPerCard: number; perspective: number };
 
-function geometry(s: RingSettings, containerW: number | null): Geometry {
-  const w = Math.round(Math.min(s.cardWidth, containerW ? containerW * 0.6 : s.cardWidth));
+/** Space the counter row above the stage and the controls below it take. */
+const CHROME_H = 40 + 64;
+const MIN_CARD_H = 230;
+
+function geometry(s: RingSettings, containerW: number | null, stageMaxH: number | null): Geometry {
+  let w = Math.min(s.cardWidth, containerW ? containerW * 0.6 : s.cardWidth);
+  // Shrink the cards when the screen is short, so the whole ring fits.
+  if (stageMaxH) {
+    const hMax = Math.max(MIN_CARD_H, (stageMaxH - 24) / 1.14);
+    w = Math.min(w, hMax / s.cardRatio);
+  }
+  w = Math.round(w);
   const k = w / s.cardWidth;
   const r = s.radius * k;
   const chord = w * (1 + s.spacing);
@@ -66,7 +79,8 @@ function cardStyle(off: number, g: Geometry, edgeFade: number) {
  * axis. The centre card faces the viewer; side cards turn away, shrink and
  * fade towards the edges. It spins on its own until someone hovers, drags,
  * swipes or uses the arrow keys; clicking a side card brings it to the
- * centre, clicking the centre card opens its case below.
+ * centre, clicking the centre card opens its case in a dialog. The ring sizes
+ * its cards to the screen height so it never needs scrolling to use.
  */
 export function ProjectRing() {
   const reduce = useReducedMotion() ?? false;
@@ -74,12 +88,13 @@ export function ProjectRing() {
   const [containerW, setContainerW] = useState<number | null>(null);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
+  const [stageMaxH, setStageMaxH] = useState<number | null>(null);
 
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const panelRef = useRef<HTMLDivElement>(null);
 
-  const g = geometry(settings, containerW);
+  const g = geometry(settings, containerW, stageMaxH);
 
   // Everything the animation loop reads lives in one mutable object so the
   // loop never re-renders React; only the active index goes through state.
@@ -121,6 +136,29 @@ export function ProjectRing() {
     const ro = new ResizeObserver(([entry]) => setContainerW(entry.contentRect.width));
     ro.observe(el);
     return () => ro.disconnect();
+  }, []);
+
+  // Height budget: the section's heading and the whole ring should fit in one
+  // screen. If the heading above is too tall for that (as on /projects), fit
+  // the ring on its own. Re-measured only when the width changes, so a phone's
+  // address bar showing and hiding doesn't resize the cards mid-scroll.
+  useLayoutEffect(() => {
+    let lastW = -1;
+    const measure = () => {
+      const root = rootRef.current;
+      if (!root) return;
+      if (window.innerWidth === lastW) return;
+      lastW = window.innerWidth;
+      const vh = window.innerHeight;
+      const section = root.closest("section");
+      const offset = section ? root.getBoundingClientRect().top - section.getBoundingClientRect().top : 0;
+      let budget = vh - offset - 24;
+      if (budget < vh * 0.6) budget = vh - 48;
+      setStageMaxH(Math.max(MIN_CARD_H * 1.14 + 24, budget - CHROME_H));
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
   }, []);
 
   useEffect(() => {
@@ -305,34 +343,27 @@ export function ProjectRing() {
     }
   };
 
-  const toggleActive = () => {
-    setOpen((cur) => (cur === projects[active].slug ? null : projects[active].slug));
+  const openActive = () => {
     goTo(active);
+    setOpen(projects[active].slug);
   };
 
   const openProject = open ? projects.find((p) => p.slug === open) ?? null : null;
 
-  useEffect(() => {
-    if (!open) return;
-    const t = setTimeout(() => {
-      panelRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
-    }, 250);
-    return () => clearTimeout(t);
-  }, [open, reduce]);
+  const closeCase = () => {
+    setOpen(null);
+    hold();
+    // Hand focus back to the card in front.
+    requestAnimationFrame(() => focusCard(m.current.activeShown));
+  };
 
-  const stageH = Math.round(g.h * 1.18 + 96);
+  const stageH = Math.round(Math.min(stageMaxH ?? Infinity, g.h * 1.14 + 24));
   const current = projects[active];
 
   return (
-    <div>
-      <div
-        className="relative overflow-hidden rounded-[1.5rem] border border-[color:var(--line)]"
-        style={{
-          background:
-            "radial-gradient(120% 95% at 50% 38%, #c9562e 0%, #a8431f 38%, #6e2a12 72%, #2a0f07 100%)",
-        }}
-      >
-        <div className="relative flex items-center justify-between px-5 pt-5 text-[0.8rem] text-[#fff3ea]/75 sm:px-7 sm:pt-6">
+    <div ref={rootRef}>
+      <div className="relative border-y border-[color:var(--line)]">
+        <div className="relative flex h-10 items-center justify-between text-[0.8rem] text-mist">
           <span>
             {String(active + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
           </span>
@@ -345,8 +376,15 @@ export function ProjectRing() {
           role="group"
           aria-roledescription="carousel"
           aria-label="Projects"
-          className="relative select-none outline-none"
-          style={{ height: stageH, perspective: g.perspective, touchAction: "pan-y" }}
+          className="relative select-none overflow-hidden outline-none"
+          style={{
+            height: stageH,
+            perspective: g.perspective,
+            touchAction: "pan-y",
+            // Side cards dissolve into the page instead of being cut at the edge.
+            maskImage: "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)",
+            WebkitMaskImage: "linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent)",
+          }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}
@@ -384,10 +422,9 @@ export function ProjectRing() {
                   tabIndex={isActive ? 0 : -1}
                   aria-label={`${p.title}, ${p.kind}. ${i + 1} of ${N}.${isActive ? " Press Enter to open." : ""}`}
                   aria-current={isActive ? "true" : undefined}
-                  aria-expanded={isActive ? open === p.slug : undefined}
-                  aria-controls={isActive && open === p.slug ? "project-case" : undefined}
+                  aria-haspopup={isActive ? "dialog" : undefined}
                   data-cursor="view"
-                  data-cursor-label={isActive ? (open === p.slug ? "Close" : "Open") : "View"}
+                  data-cursor-label={isActive ? "Open" : "View"}
                   onClick={() => onCardClick(i)}
                   draggable={false}
                   className="group absolute left-0 top-0 flex flex-col overflow-hidden rounded-[1.1rem] p-2.5 text-left outline-none will-change-transform [backface-visibility:hidden] focus-visible:ring-2 focus-visible:ring-[#fff3ea]"
@@ -423,7 +460,7 @@ export function ProjectRing() {
                   </span>
                   <span className="flex min-h-0 flex-1 flex-col px-1 pt-3">
                     <span className="block text-[1.05rem] font-medium leading-[1.1] tracking-[-0.03em]">{p.title}</span>
-                    <span className="mt-1.5 line-clamp-3 text-[0.78rem] leading-snug opacity-70">{p.summary}</span>
+                    <span className="mt-1.5 line-clamp-2 text-[0.78rem] leading-snug opacity-70">{p.summary}</span>
                     <span className="mt-auto flex items-center justify-between gap-2 pt-2">
                       <span className="truncate text-[0.68rem] opacity-60">{p.stack.slice(0, 2).join(" · ")}</span>
                       <span
@@ -446,7 +483,7 @@ export function ProjectRing() {
           </div>
         </div>
 
-        <div className="relative flex items-center justify-between gap-4 px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="relative flex h-16 items-center justify-between gap-4">
           <RingButton label="Previous project" onClick={() => {
             const next = goBy(-1);
             setOpen((cur) => (cur ? projects[next].slug : cur));
@@ -454,18 +491,17 @@ export function ProjectRing() {
             <Arrow className="h-3 w-3 -rotate-[135deg]" />
           </RingButton>
 
-          <div className="min-w-0 text-center text-[#fff3ea]">
+          <div className="min-w-0 text-center text-bone">
             <p className="truncate text-[clamp(1.05rem,2.2vw,1.35rem)] font-medium tracking-[-0.03em]">
               {current.title}
             </p>
             <button
               type="button"
-              onClick={toggleActive}
-              aria-expanded={open === current.slug}
-              aria-controls="project-case"
-              className="mt-0.5 text-[0.82rem] text-[#fff3ea]/75 underline-offset-4 hover:underline"
+              onClick={openActive}
+              aria-haspopup="dialog"
+              className="link-draw mt-0.5 text-[0.82rem] text-mist transition-colors duration-300 hover:text-bone"
             >
-              {open === current.slug ? "Close case" : "Open case"}
+              Open case
             </button>
           </div>
 
@@ -478,24 +514,7 @@ export function ProjectRing() {
         </div>
       </div>
 
-      <div ref={panelRef} id="project-case" role="region" aria-label={openProject ? `${openProject.title} case` : "Project case"}>
-        <AnimatePresence mode="wait" initial={false}>
-          {openProject ? (
-            <motion.div
-              key={openProject.slug}
-              initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-              transition={{ duration: 0.7, ease: EASE }}
-              className="overflow-hidden"
-            >
-              <div className="pt-4">
-                <CasePanel project={openProject} />
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
-      </div>
+      <CaseDialog project={openProject} onClose={closeCase} reduce={reduce} />
 
       {RingTweaks ? <RingTweaks onChange={setSettings} /> : null}
     </div>
@@ -508,9 +527,97 @@ function RingButton({ label, onClick, children }: { label: string; onClick: () =
       type="button"
       aria-label={label}
       onClick={onClick}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#fff3ea]/30 text-[#fff3ea] transition-colors duration-300 hover:bg-[#fff3ea]/10"
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[color:var(--line-strong)] text-bone transition-colors duration-300 hover:bg-bone/10"
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * The open project's case as a dialog over the ring, so opening it never
+ * pushes anything below the fold. Escape, the close button or a click on the
+ * backdrop closes it.
+ */
+function CaseDialog({
+  project,
+  onClose,
+  reduce,
+}: {
+  project: (typeof projects)[number] | null;
+  onClose: () => void;
+  reduce: boolean;
+}) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
+  const isOpen = project !== null;
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.documentElement.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [isOpen]);
+
+  if (!mounted) return null;
+
+  return createPortal(
+    <AnimatePresence>
+      {project ? (
+        <motion.div
+          key="case"
+          className="fixed inset-0 z-[65] flex items-center justify-center p-3 sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease: EASE }}
+        >
+          <div aria-hidden className="absolute inset-0 bg-[#08080a]/80 backdrop-blur-sm" onClick={onClose} />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${project.title} case`}
+            className="relative max-h-[calc(100svh-1.5rem)] w-full max-w-6xl overflow-y-auto rounded-[1.4rem] border border-[color:var(--line)] bg-[#111113] p-2 sm:max-h-[calc(100svh-3rem)] sm:p-3"
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.98 }}
+            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.98 }}
+            transition={{ duration: 0.5, ease: EASE }}
+          >
+            <div className="flex items-center justify-between px-2 pb-3 pt-1 sm:px-3">
+              <p className="text-[1.05rem] font-medium tracking-[-0.03em] text-bone">{project.title}</p>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Close case"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[color:var(--line-strong)] text-bone transition-colors duration-300 hover:bg-bone/10"
+              >
+                <svg viewBox="0 0 12 12" fill="none" aria-hidden className="h-3 w-3">
+                  <path d="M3 3l6 6M9 3 3 9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <CasePanel project={project} />
+          </motion.div>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>,
+    document.body,
   );
 }
