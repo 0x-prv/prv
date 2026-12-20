@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     siteName: SITE.fullName,
     title: `${SITE.fullName} | ${SITE.role}`,
     description,
-    images: [{ url: "/images/profile/aboutme-hero-1024.webp", width: 1024, height: 1024, alt: SITE.fullName }],
+    images: [{ url: "/og-image.jpg", width: 1200, height: 630, alt: `${SITE.fullName} | ${SITE.role}` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE.fullName} | ${SITE.role}`,
     description,
-    images: ["/images/profile/aboutme-hero-1024.webp"],
+    images: ["/og-image.jpg"],
   },
 };
 
