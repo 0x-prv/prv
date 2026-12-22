@@ -35,34 +35,6 @@ export const projects: Project[] = [
     tone: { bg: "#f4f1e2", ink: "#123222", accent: "#c9a227" },
   },
   {
-    slug: "bobby-hood",
-    title: "Bobby Hood",
-    kind: "Web app",
-    summary: "A cinematic, outlaw-inspired character world.",
-    description:
-      "Independent Next.js project with a cinematic, outlaw-inspired aesthetic, built around bold typography and a distinct visual identity.",
-    stack: ["Next.js", "TypeScript", "UI/UX", "Motion"],
-    live: "https://bobbyhood.online/",
-    repo: "https://github.com/0x-prv/bobby-hood",
-    preview: "/images/projects/preview/bobby-hood.mp4",
-    poster: "/images/projects/preview/bobby-hood.webp",
-    tone: { bg: "#0d1406", ink: "#eef7d8", accent: "#b6f23a" },
-  },
-  {
-    slug: "owlscope",
-    title: "OwlScope",
-    kind: "Blockchain intelligence",
-    summary: "On-chain analytics for the Solana ecosystem.",
-    description:
-      "Subscription SaaS platform for on-chain analytics across the Solana ecosystem, surfacing token behavior and market intelligence in real time.",
-    stack: ["Solana", "SaaS", "Analytics", "TypeScript"],
-    live: "https://owlscope.site/",
-    repo: "https://github.com/0x-prv/owlscope",
-    preview: "/images/projects/preview/owlscope.mp4",
-    poster: "/images/projects/preview/owlscope.webp",
-    tone: { bg: "#f2f1ee", ink: "#141414", accent: "#c8102e" },
-  },
-  {
     slug: "scottie-aquino",
     title: "Scottie Aquino",
     kind: "Engineer portfolio",
@@ -120,8 +92,8 @@ export const projects: Project[] = [
 /**
  * Everything else on github.com/0x-prv that is a real project, split by
  * whether it is deployed. "live" means the address loaded when last checked
- * (Dec 22, 2026). Test repos, duplicate copies, old versions of this
- * portfolio and personal projects are left out.
+ * (Dec 22, 2026). Test repos, duplicate copies, my own portfolio sites,
+ * personal projects and Web3 projects are left out.
  */
 export type MoreProject = {
   title: string;
@@ -177,51 +149,6 @@ export const moreProjects: MoreProject[] = [
     repo: "https://github.com/0x-prv/kraricia-bimbo-wedding",
   },
   {
-    title: "Likha",
-    kind: "Creator campaign marketplace",
-    summary:
-      "Brands run creator campaigns, review content submissions and track performance-based payouts in one workspace.",
-    stack: ["TypeScript", "Vercel"],
-    status: "live",
-    live: "https://likha-dun.vercel.app/",
-    repo: "https://github.com/0x-prv/Likha",
-  },
-  {
-    title: "Taktika",
-    kind: "World Cup fan app",
-    summary: "Live scores, AI match predictions and tactical insights for World Cup 2026 fans.",
-    stack: ["TypeScript", "AI", "Live sports data"],
-    status: "live",
-    live: "https://taktika-web.vercel.app/",
-    repo: "https://github.com/0x-prv/taktika",
-  },
-  {
-    title: "Sharpline",
-    kind: "Match intelligence",
-    summary:
-      "Watches live World Cup scores and odds, flags unusual odds movement and explains it with AI.",
-    stack: ["TypeScript", "AI", "Live sports data"],
-    status: "live",
-    live: "https://sharpline-xi.vercel.app/",
-    repo: "https://github.com/0x-prv/sharpline",
-  },
-  {
-    title: "Hyrnox",
-    kind: "Idle strategy game",
-    summary: "An original idle mining strategy game in the browser.",
-    stack: ["TypeScript"],
-    status: "live",
-    live: "https://hyrnox.vercel.app/",
-  },
-  {
-    title: "Solfolio",
-    kind: "Portfolio analytics",
-    summary: "Solana portfolio analytics with AI-assisted risk tools, token analytics and NFT tracking.",
-    stack: ["TypeScript", "Solana"],
-    status: "live",
-    live: "https://solfolio-psi.vercel.app/",
-  },
-  {
     title: "Clothing Web",
     kind: "Clothing e-commerce platform",
     summary:
@@ -245,38 +172,6 @@ export const moreProjects: MoreProject[] = [
     stack: ["HTML", "CSS", "JavaScript", "Supabase"],
     status: "building",
     repo: "https://github.com/0x-prv/Vapeshop",
-  },
-  {
-    title: "Bobby Hood: Last Archer Standing",
-    kind: "Multiplayer survival game",
-    summary:
-      "A 2D top-down survival game for up to 20 players with looting, a shrinking zone and server-authoritative combat. Working prototype.",
-    stack: ["TypeScript", "Phaser", "Colyseus", "Supabase"],
-    status: "building",
-  },
-  {
-    title: "VastMint",
-    kind: "NFT marketplace",
-    summary: "An NFT marketplace and collection launchpad: mint, list and buy NFTs.",
-    stack: ["Next.js", "TypeScript", "Solidity"],
-    status: "building",
-    repo: "https://github.com/0x-prv/Vastmint",
-  },
-  {
-    title: "Ritual Tip Feed",
-    kind: "Social tipping app",
-    summary: "A social feed where creators post and receive tips from their community.",
-    stack: ["TypeScript", "Solidity", "Wagmi"],
-    status: "building",
-    repo: "https://github.com/0x-prv/ritualtipfeed",
-  },
-  {
-    title: "Solana Token Launch Skill",
-    kind: "Claude Code skill",
-    summary: "A Claude Code and Codex skill that walks through a token launch, from tokenomics to the post-launch checklist.",
-    stack: ["Claude Code", "Codex", "Shell"],
-    status: "building",
-    repo: "https://github.com/0x-prv/solana-token-launch-skill-",
   },
 ];
 
