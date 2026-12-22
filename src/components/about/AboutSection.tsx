@@ -21,10 +21,10 @@ const focus = ["Full stack development", "AI-powered applications", "Web3 and bl
 export function AboutSection({ asPage = false }: { asPage?: boolean }) {
   return (
     <section id={asPage ? undefined : "about"} aria-label="About">
-      <div className={`shell grid gap-12 pb-24 lg:grid-cols-[1.15fr_1fr] lg:items-end lg:gap-20 ${asPage ? "pt-[calc(var(--header-h)+4rem)] lg:pt-[calc(var(--header-h)+6rem)]" : "border-t border-[color:var(--line)] pt-[clamp(5rem,12vw,10rem)]"}`}>
+      <div className={`shell grid items-center gap-10 pb-[clamp(3.5rem,7vw,5.5rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 ${asPage ? "pt-[calc(var(--header-h)+2rem)] lg:pt-[calc(var(--header-h)+3rem)]" : "border-t border-[color:var(--line)] pt-[clamp(4rem,9vw,7rem)]"}`}>
         <div>
-          <PageHeader as={asPage ? "h1" : "h2"} eyebrow="About" thin="Prince Rovee" bold="Villanueva" />
-          <Reveal className="mt-10 max-w-[56ch] space-y-5 text-pretty text-[1.1rem] leading-[1.7] text-mist">
+          <PageHeader as={asPage ? "h1" : "h2"} size="section" eyebrow="About" thin="Prince Rovee" bold="Villanueva" />
+          <Reveal className="mt-8 max-w-[60ch] space-y-4 text-pretty text-[1.05rem] leading-[1.7] text-mist">
             <p className="reveal-fade text-bone" style={{ ["--d" as string]: "0.2s" }}>
               {SITE.role}, working across Web3, AI and blockchain systems.
             </p>
@@ -46,11 +46,12 @@ export function AboutSection({ asPage = false }: { asPage?: boolean }) {
           </Reveal>
         </div>
         <ParallaxImage
-          src="/images/profile/aboutme-head-1152.webp"
+          src="/images/profile/prince-studio.webp"
           alt={`Portrait of ${SITE.fullName}`}
           priority={asPage}
-          className="aspect-[4/5] w-full bg-[#141416] lg:max-w-[34rem] lg:justify-self-end"
-          imgClassName="object-[50%_20%]"
+          drift={6}
+          className="aspect-[4/5] w-full max-w-[26rem] bg-[#7a7a7c] justify-self-center lg:justify-self-end"
+          imgClassName="object-[50%_30%]"
         />
       </div>
 
@@ -68,11 +69,11 @@ export function AboutSection({ asPage = false }: { asPage?: boolean }) {
         </div>
       </div>
 
-      <div className="shell py-[clamp(5rem,12vw,9rem)]">
+      <div className="shell py-[clamp(3.5rem,7vw,5.5rem)]">
         <h3 className="max-w-[18ch] text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[1] tracking-[-0.045em] text-bone">
           Core stack, <span className="font-serif-italic text-bone/80">used every week.</span>
         </h3>
-        <dl className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((g) => (
             <div key={g.label} className="border-t border-[color:var(--line)] pt-5">
               <dt className="text-[0.85rem] text-mist">{g.label}</dt>
@@ -84,7 +85,7 @@ export function AboutSection({ asPage = false }: { asPage?: boolean }) {
         </dl>
       </div>
 
-      <div className="shell pb-[clamp(5rem,12vw,9rem)]">
+      <div className="shell pb-[clamp(3.5rem,7vw,5.5rem)]">
         <div className="rounded-[1.25rem] border border-[color:var(--line)] bg-[#0d0d0f] p-6 sm:p-10">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h3 className="text-[clamp(1.6rem,3vw,2.4rem)] font-medium tracking-[-0.04em] text-bone">

@@ -15,7 +15,7 @@ export default function AboutPage() {
     <>
       <AboutSection asPage />
 
-      <section aria-labelledby="approach-title" className="shell grid gap-10 border-t border-[color:var(--line)] py-[clamp(5rem,12vw,9rem)] lg:grid-cols-[1fr_1.3fr]">
+      <section aria-labelledby="approach-title" className="shell grid gap-8 border-t border-[color:var(--line)] py-[clamp(3.5rem,7vw,5.5rem)] lg:grid-cols-[1fr_1.3fr] lg:gap-16">
         <h2 id="approach-title" className="text-[clamp(2rem,4.6vw,3.75rem)] font-medium leading-[1] tracking-[-0.045em] text-bone">
           How I <span className="font-serif-italic text-bone/80">approach it.</span>
         </h2>
