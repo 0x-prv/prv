@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { LuBot, LuFileText, LuFolderOpen, LuLayers, LuUser, LuWorkflow } from "react-icons/lu";
 import { Arrow } from "@/components/site/Arrow";
+import { LocalTime } from "@/components/site/LocalTime";
 import { SITE } from "@/lib/constants";
 import { steps } from "@/lib/process";
 import { projects } from "@/lib/projects";
@@ -136,7 +136,7 @@ export function BentoHome() {
           delay={0.75}
           className="h-[17rem] lg:h-auto"
         >
-          <PhotoStack />
+          <ProfileFacts />
         </BentoCard>
 
         <BentoCard
@@ -221,18 +221,26 @@ export function BentoHome() {
   );
 }
 
-/** One portrait that bleeds to the card's edges; it eases in a little on hover. */
-function PhotoStack() {
+/** A short profile sheet: where I am, my local time and what I focus on. */
+function ProfileFacts() {
+  const rows: { label: string; value: React.ReactNode }[] = [
+    { label: "Based in", value: "Manila, PH" },
+    { label: "Local time", value: <><LocalTime /> <span className="text-mist">GMT+8</span></> },
+    { label: "Focus", value: "Full stack · AI products" },
+  ];
   return (
-    <div className="absolute -bottom-4 -left-4 -right-4 top-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_30%)] sm:-bottom-[1.1rem] sm:-left-[1.1rem] sm:-right-[1.1rem]">
-      <Image
-        src="/images/profile/aboutme-head-1152.webp"
-        alt={`Portrait of ${SITE.fullName}`}
-        fill
-        sizes="(min-width: 1024px) 22vw, 90vw"
-        className="scale-[1.12] object-cover object-[50%_35%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] [transform-origin:56%_38%] group-hover:scale-[1.2]"
-      />
-    </div>
+    <dl className="flex h-full flex-col justify-end overflow-hidden">
+      {rows.map((r, n) => (
+        <div
+          key={r.label}
+          className={`bento-in flex items-center justify-between gap-3 border-t border-[color:var(--line)] py-[clamp(0.3rem,0.85vh,0.55rem)] transition-colors duration-300 group-hover:border-[color:var(--line-strong)] ${n === 0 ? "[@media(min-width:1024px)_and_(max-height:700px)]:hidden" : ""}`}
+          style={d(0.85 + n * 0.07)}
+        >
+          <dt className="text-[0.78rem] text-mist">{r.label}</dt>
+          <dd className="text-right text-[0.85rem] text-bone">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

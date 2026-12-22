@@ -46,12 +46,12 @@ export function AboutSection({ asPage = false }: { asPage?: boolean }) {
           </Reveal>
         </div>
         <ParallaxImage
-          src="/images/profile/prince-studio.webp"
+          src="/images/profile/aboutme-head-1152.webp"
           alt={`Portrait of ${SITE.fullName}`}
           priority={asPage}
           drift={6}
-          className="aspect-[4/5] w-full max-w-[26rem] bg-[#7a7a7c] justify-self-center lg:justify-self-end"
-          imgClassName="object-[50%_30%]"
+          className="aspect-[4/5] w-full max-w-[26rem] bg-[#141416] justify-self-center lg:justify-self-end"
+          imgClassName="object-[50%_20%]"
         />
       </div>
 
