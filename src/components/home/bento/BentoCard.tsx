@@ -50,7 +50,7 @@ export function BentoCard({
           <Arrow className="h-3.5 w-3.5" />
         </span>
       </div>
-      <p className="mt-2 text-pretty text-[0.86rem] leading-snug text-mist">{desc}</p>
+      <p className="mt-2 text-pretty text-[0.86rem] leading-snug text-mist lg:line-clamp-2 [@media(min-width:1024px)_and_(max-height:700px)]:hidden">{desc}</p>
     </>
   );
 

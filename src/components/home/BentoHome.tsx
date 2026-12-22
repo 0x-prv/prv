@@ -39,11 +39,11 @@ export function BentoHome() {
       {/* Who and what */}
       <header className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
         <div className="min-w-0">
-          <p className="bento-in flex items-center gap-2.5 text-[0.82rem] text-mist" style={d(0)}>
-            <span className="pulse-dot relative h-2 w-2 rounded-full bg-emerald-400 text-emerald-400" aria-hidden />
-            <span className="text-bone">{SITE.role}</span>
-            <span aria-hidden>·</span>
-            Open to freelance projects
+          <p className="bento-in flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.82rem] text-mist" style={d(0)}>
+            <span className="pulse-dot relative h-2 w-2 shrink-0 rounded-full bg-emerald-400 text-emerald-400" aria-hidden />
+            <span className="whitespace-nowrap text-bone">{SITE.role}</span>
+            <span aria-hidden className="hidden sm:inline">·</span>
+            <span className="whitespace-nowrap">Open to freelance projects</span>
           </p>
           <h1
             id="home-title"
@@ -203,16 +203,15 @@ export function BentoHome() {
             {services.map((s, n) => (
               <li
                 key={s.title}
-                className="bento-in flex items-center justify-between gap-3 border-b border-[color:var(--line)] py-2 last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
+                className="bento-in flex items-center justify-between gap-3 border-b border-[color:var(--line)] py-[clamp(0.3rem,0.9vh,0.55rem)] last:border-b-0 sm:[&:nth-last-child(2)]:border-b-0"
                 style={d(1.2 + n * 0.06)}
               >
-                <span className="flex items-center gap-3 text-[0.9rem] text-bone">
-                  <span className="grid h-6 w-6 place-items-center rounded-md bg-white/[0.05] text-[0.68rem] tabular-nums text-ember">
+                <span className="flex min-w-0 items-center gap-3 whitespace-nowrap text-[0.9rem] text-bone">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/[0.05] text-[0.68rem] tabular-nums text-ember">
                     {s.number}
                   </span>
                   {s.title}
                 </span>
-                <span className="hidden text-[0.75rem] text-mist xl:block">{s.tagline}</span>
               </li>
             ))}
           </ul>
@@ -270,7 +269,7 @@ function ResumeSheet() {
   return (
     <div className="absolute inset-0 grid place-items-center">
       <div className="photo-float">
-        <div className="doc-sheet relative aspect-[3/4] h-[clamp(6.5rem,14vh,8.75rem)] rounded-[0.6rem] bg-bone p-3 shadow-[0_20px_40px_-14px_rgb(0_0_0/0.9)]">
+        <div className="doc-sheet relative aspect-[3/4] h-[clamp(6rem,12.5vh,8rem)] rounded-[0.6rem] bg-bone p-3 shadow-[0_20px_40px_-14px_rgb(0_0_0/0.9)]">
           <div className="h-2 w-2/3 rounded-full bg-[#08080a]/80" />
           <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-[#08080a]/30" />
           <div className="mt-3 space-y-1.5">
