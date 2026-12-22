@@ -2,10 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { IconType } from "react-icons";
-import { useReducedMotion } from "framer-motion";
 import {
   LuArrowUpRight,
   LuFileText,
@@ -14,40 +13,40 @@ import {
   LuHeart,
   LuHouse,
   LuLayers,
-  LuLayoutGrid,
   LuMail,
   LuPanelLeftClose,
   LuPanelLeftOpen,
   LuUser,
   LuWorkflow,
 } from "react-icons/lu";
-import { SECTION_NAV, SITE, SOCIALS } from "@/lib/constants";
+import { PAGE_NAV, SITE, SOCIALS } from "@/lib/constants";
 
 type Stats = { visits: number; likes: number; liked: boolean };
 
 const AVATAR = "/images/profile/prince-profile.webp";
-type SectionId = (typeof SECTION_NAV)[number]["id"];
+type PageId = (typeof PAGE_NAV)[number]["id"];
 
-const ICONS: Record<SectionId, IconType> = {
+const ICONS: Record<PageId, IconType> = {
   home: LuHouse,
-  work: LuFolderOpen,
+  projects: LuFolderOpen,
   services: LuLayers,
   process: LuWorkflow,
   about: LuUser,
   contact: LuMail,
 };
 
-/** Sections in small groups, split by rules. */
-const GROUPS: SectionId[][] = [
-  ["home", "work"],
+/** Pages in small groups, split by rules. */
+const GROUPS: PageId[][] = [
+  ["home", "projects"],
   ["services", "process"],
   ["about", "contact"],
 ];
 
-const labelOf = (id: SectionId) => SECTION_NAV.find((s) => s.id === id)?.label ?? id;
-const hrefFor = (id: SectionId) => (id === "home" ? "/" : `/#${id}`);
-
-type GoFn = (id: SectionId) => (e: React.MouseEvent<HTMLAnchorElement>) => void;
+const pageOf = (id: PageId) => PAGE_NAV.find((s) => s.id === id)!;
+const isActive = (id: PageId, pathname: string) => {
+  const href = pageOf(id).href;
+  return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+};
 
 /* Desktop preference: rail collapsed or open, remembered across visits.
    The layout's inline script applies it to <html> before first paint. */
@@ -92,10 +91,6 @@ function subscribeDesktop(cb: () => void) {
  */
 export function SideNav() {
   const pathname = usePathname();
-  const router = useRouter();
-  const reduce = useReducedMotion();
-  const onHome = pathname === "/";
-  const [active, setActive] = useState<SectionId>("home");
   const [drawer, setDrawer] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
   const [liking, setLiking] = useState(false);
@@ -146,35 +141,6 @@ export function SideNav() {
       .finally(() => setLiking(false));
   };
 
-  // Scroll spy: the last section whose top has passed 40% of the viewport.
-  useEffect(() => {
-    if (!onHome) return;
-    let raf = 0;
-    const measure = () => {
-      raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const line = window.innerHeight * 0.4;
-      let current: SectionId = "home";
-      for (const s of SECTION_NAV) {
-        const el = document.getElementById(s.id);
-        if (el && el.getBoundingClientRect().top <= line) current = s.id;
-      }
-      if (window.scrollY >= max - 4) current = SECTION_NAV[SECTION_NAV.length - 1].id;
-      setActive(current);
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(measure);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, [onHome]);
-
   // Escape closes the drawer on small screens.
   useEffect(() => {
     if (!drawer) return;
@@ -187,23 +153,6 @@ export function SideNav() {
     if (desktop) writeRail(!collapsed);
     else setDrawer((v) => !v);
   };
-
-  /** On the home page, glide to the section; elsewhere, go home to it. */
-  const go: GoFn = (id) => (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    e.preventDefault();
-    setDrawer(false);
-    if (!onHome) {
-      router.push(hrefFor(id));
-      return;
-    }
-    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
-    if (id === "home") window.scrollTo({ top: 0, behavior });
-    else document.getElementById(id)?.scrollIntoView({ behavior, block: "start" });
-    history.replaceState(null, "", id === "home" ? "/" : `#${id}`);
-  };
-
-  const current = onHome ? active : null;
 
   return (
     <>
@@ -225,9 +174,9 @@ export function SideNav() {
         }`}
       >
         {expanded ? (
-          <Full current={current} pathname={pathname} go={go} stats={stats} onLike={toggleLike} onToggle={toggle} />
+          <Full pathname={pathname} stats={stats} onLike={toggleLike} onToggle={toggle} />
         ) : (
-          <Mini current={current} pathname={pathname} go={go} onToggle={toggle} />
+          <Mini pathname={pathname} onToggle={toggle} />
         )}
       </aside>
     </>
@@ -259,16 +208,12 @@ function ToggleButton({ open, onToggle }: { open: boolean; onToggle: () => void 
 
 /** The open sidebar: portrait, name, socials and labelled links. */
 function Full({
-  current,
   pathname,
-  go,
   stats,
   onLike,
   onToggle,
 }: {
-  current: SectionId | null;
   pathname: string;
-  go: GoFn;
   stats: Stats | null;
   onLike: () => void;
   onToggle: () => void;
@@ -280,7 +225,7 @@ function Full({
         <ToggleButton open onToggle={onToggle} />
       </div>
 
-      <Link href="/" onClick={go("home")} aria-label={`${SITE.fullName}, home`} className="mx-auto block rounded-full">
+      <Link href="/" aria-label={`${SITE.fullName}, home`} className="mx-auto block rounded-full">
         <Avatar size="h-24 w-24" />
       </Link>
 
@@ -319,18 +264,18 @@ function Full({
           <ul key={gi} className={gi > 0 ? "mt-3 border-t border-[color:var(--line)] pt-3" : undefined}>
             {group.map((id) => {
               const Icon = ICONS[id];
-              const isActive = current === id;
+              const active = isActive(id, pathname);
+              const { href, label } = pageOf(id);
               return (
                 <li key={id}>
                   <Link
-                    href={hrefFor(id)}
-                    onClick={go(id)}
-                    aria-current={isActive ? "location" : undefined}
+                    href={href}
+                    aria-current={active ? "page" : undefined}
                     data-cursor="hover"
-                    className={`${item} ${isActive ? on : idle}`}
+                    className={`${item} ${active ? on : idle}`}
                   >
-                    <Icon aria-hidden className={`${iconCls} ${isActive ? "text-ember" : ""}`} />
-                    {labelOf(id)}
+                    <Icon aria-hidden className={`${iconCls} ${active ? "text-ember" : ""}`} />
+                    {label}
                   </Link>
                 </li>
               );
@@ -339,17 +284,6 @@ function Full({
         ))}
 
         <ul className="mt-3 border-t border-[color:var(--line)] pt-3">
-          <li>
-            <Link
-              href="/projects"
-              aria-current={pathname === "/projects" ? "page" : undefined}
-              data-cursor="hover"
-              className={`${item} ${pathname === "/projects" ? on : idle}`}
-            >
-              <LuLayoutGrid aria-hidden className={iconCls} />
-              All projects
-            </Link>
-          </li>
           <li>
             <a href={SITE.resume} target="_blank" rel="noopener noreferrer" data-cursor="hover" className={`${item} ${idle}`}>
               <LuFileText aria-hidden className={iconCls} />
@@ -374,20 +308,16 @@ function Full({
 
 /** The folded rail: portrait, toggle and one icon per link. */
 function Mini({
-  current,
   pathname,
-  go,
   onToggle,
 }: {
-  current: SectionId | null;
   pathname: string;
-  go: GoFn;
   onToggle: () => void;
 }) {
   const item = `${itemBase} h-11 w-11 justify-center`;
   return (
     <div className="flex h-full w-[var(--rail-mini)] flex-col items-center overflow-y-auto pb-5 pt-5">
-      <Link href="/" onClick={go("home")} aria-label={`${SITE.fullName}, home`} className="block rounded-full">
+      <Link href="/" aria-label={`${SITE.fullName}, home`} className="block rounded-full">
         <Avatar size="h-11 w-11" />
       </Link>
       <div className="mt-3">
@@ -402,19 +332,19 @@ function Mini({
           >
             {group.map((id) => {
               const Icon = ICONS[id];
-              const isActive = current === id;
+              const active = isActive(id, pathname);
+              const { href, label } = pageOf(id);
               return (
                 <li key={id}>
                   <Link
-                    href={hrefFor(id)}
-                    onClick={go(id)}
-                    aria-label={labelOf(id)}
-                    title={labelOf(id)}
-                    aria-current={isActive ? "location" : undefined}
+                    href={href}
+                    aria-label={label}
+                    title={label}
+                    aria-current={active ? "page" : undefined}
                     data-cursor="hover"
-                    className={`${item} ${isActive ? on : idle}`}
+                    className={`${item} ${active ? on : idle}`}
                   >
-                    <Icon aria-hidden className={`${iconCls} ${isActive ? "text-ember" : ""}`} />
+                    <Icon aria-hidden className={`${iconCls} ${active ? "text-ember" : ""}`} />
                   </Link>
                 </li>
               );
@@ -422,18 +352,6 @@ function Mini({
           </ul>
         ))}
         <ul className="mt-2 flex flex-col items-center gap-1 border-t border-[color:var(--line)] pt-2">
-          <li>
-            <Link
-              href="/projects"
-              aria-label="All projects"
-              title="All projects"
-              aria-current={pathname === "/projects" ? "page" : undefined}
-              data-cursor="hover"
-              className={`${item} ${pathname === "/projects" ? on : idle}`}
-            >
-              <LuLayoutGrid aria-hidden className={iconCls} />
-            </Link>
-          </li>
           <li>
             <a
               href={SITE.resume}

@@ -388,3 +388,231 @@ html[data-rail="collapsed"] {
 @media (prefers-reduced-motion: reduce) {
   .like-pop { animation: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Home: one-screen bento                                               */
+/* ------------------------------------------------------------------ */
+
+/* How long the intro holds the page; zero once it has played this visit. */
+:root {
+  --intro-delay: 1.55s;
+}
+html[data-intro="seen"] {
+  --intro-delay: 0s;
+}
+
+/* Intro: the four steps tick off, then the curtain lifts. CSS alone ends it,
+   so the page never stays covered if scripts fail. */
+.bento-intro {
+  animation: intro-out 0.7s var(--ease-in-out-quart) 1.35s forwards;
+}
+html[data-intro="seen"] .bento-intro {
+  display: none;
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-2%);
+  }
+}
+.intro-step {
+  opacity: 0.25;
+  animation: intro-step 0.35s var(--ease-out-expo) forwards;
+  animation-delay: var(--d, 0s);
+}
+.intro-step .intro-check {
+  transform: scale(0);
+  animation: intro-check 0.35s var(--ease-out-expo) forwards;
+  animation-delay: calc(var(--d, 0s) + 0.12s);
+}
+.intro-bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: intro-bar 1.2s var(--ease-in-out-quart) 0.1s forwards;
+}
+@keyframes intro-step {
+  to { opacity: 1; }
+}
+@keyframes intro-check {
+  to { transform: scale(1); }
+}
+@keyframes intro-bar {
+  to { transform: scaleX(1); }
+}
+
+/* Headline: each word rises out of its own mask, one after another. */
+.word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.word-rise {
+  display: inline-block;
+  animation: word-rise 0.9s var(--ease-out-expo) both;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0s));
+}
+@keyframes word-rise {
+  from {
+    transform: translateY(110%) rotate(4deg);
+    filter: blur(6px);
+  }
+  to {
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Anything that should fade up into place after the intro. */
+.bento-in {
+  animation: bento-in 0.95s var(--ease-out-expo) both;
+  animation-delay: calc(var(--intro-delay) + var(--d, 0s));
+}
+@keyframes bento-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.975);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Card: lifts on hover, with a warm light that follows the pointer. */
+.bento-card {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+  transition:
+    translate 0.6s var(--ease-out-expo),
+    border-color 0.4s ease,
+    box-shadow 0.6s var(--ease-out-expo);
+}
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx) var(--my), rgb(255 106 61 / 0.13), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.bento-card:hover,
+.bento-card:focus-visible {
+  translate: 0 -4px;
+  border-color: rgb(255 106 61 / 0.38);
+  box-shadow: 0 24px 60px -30px rgb(255 106 61 / 0.45);
+}
+.bento-card:hover::before,
+.bento-card:focus-visible::before {
+  opacity: 1;
+}
+.bento-card:hover .bento-arrow {
+  transform: rotate(45deg);
+  color: #ece7df;
+}
+.bento-card:hover .bento-icon {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+/* Photo stack in the About card: fanned, spreads further on hover. */
+.photo-card {
+  transition: transform 0.7s var(--ease-out-expo);
+  transform: translateX(var(--x, 0)) rotate(var(--r, 0deg));
+}
+.bento-card:hover .photo-card {
+  transform: translateX(var(--hx, 0)) translateY(var(--hy, 0)) rotate(var(--hr, 0deg));
+}
+.photo-float {
+  animation: photo-float 6s ease-in-out infinite;
+}
+@keyframes photo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+/* Résumé page: lifts out of its sleeve on hover. */
+.doc-sheet {
+  transition: transform 0.7s var(--ease-out-expo);
+}
+.bento-card:hover .doc-sheet {
+  transform: translateY(-10px) rotate(-3deg);
+}
+
+/* Chips and lists that drift on their own; they pause under the pointer. */
+@keyframes marquee-rev {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+@keyframes marquee-y {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+.drift-x { animation: marquee 30s linear infinite; }
+.drift-x-rev { animation: marquee-rev 30s linear infinite; }
+.drift-y { animation: marquee-y 22s linear infinite; }
+.bento-card:hover .drift-x,
+.bento-card:hover .drift-x-rev,
+.bento-card:hover .drift-y,
+.drift-pause:hover .drift-x {
+  animation-play-state: paused;
+}
+.fade-x {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.fade-y {
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Project preview: slow push-in while a shot is on screen. */
+.shot-in {
+  animation: shot-in 3.2s var(--ease-out-expo) both;
+}
+@keyframes shot-in {
+  from { transform: scale(1.08); opacity: 0; }
+  12% { opacity: 1; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* Available dot. */
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-dot 2s ease-out infinite;
+}
+@keyframes pulse-dot {
+  from { transform: scale(1); opacity: 0.6; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-intro { display: none; }
+  .word-rise,
+  .bento-in,
+  .shot-in,
+  .photo-float,
+  .drift-x,
+  .drift-x-rev,
+  .drift-y,
+  .pulse-dot::after {
+    animation: none !important;
+    filter: none;
+    opacity: 1;
+    transform: none;
+  }
+  .bento-card:hover,
+  .bento-card:focus-visible {
+    translate: none;
+  }
+}

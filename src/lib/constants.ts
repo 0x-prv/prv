@@ -115,19 +115,18 @@ export const LEGAL_LINKS = [
   { label: "Refund policy", href: "/refund-policy" },
 ] as const;
 
-/** Top bar navigation for the redesigned shell. */
-/** Sections of the one-page home, in scroll order; ids match the sections. */
-export const SECTION_NAV = [
-  { id: "home", label: "Home" },
-  { id: "work", label: "Work" },
-  { id: "services", label: "Services" },
-  { id: "process", label: "Process" },
-  { id: "about", label: "About" },
-  { id: "contact", label: "Contact" },
+/** The site's pages, in sidebar order. The home page is one screen that links to each. */
+export const PAGE_NAV = [
+  { id: "home", label: "Home", href: "/" },
+  { id: "projects", label: "Projects", href: "/projects" },
+  { id: "services", label: "Services", href: "/services" },
+  { id: "process", label: "Process", href: "/process" },
+  { id: "about", label: "About", href: "/about" },
+  { id: "contact", label: "Contact", href: "/contact" },
 ] as const;
 
 /** Same order as links, for places that need plain hrefs (the footer). */
-export const PRIMARY_NAV = SECTION_NAV.filter((s) => s.id !== "home").map((s) => ({
+export const PRIMARY_NAV = PAGE_NAV.filter((s) => s.id !== "home").map((s) => ({
   label: s.label,
-  href: `/#${s.id}`,
+  href: s.href,
 }));

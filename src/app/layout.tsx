@@ -4,6 +4,7 @@ import { GeistSans } from "geist/font/sans";
 import { Newsreader } from "next/font/google";
 import { Cursor } from "@/components/site/Cursor";
 import { Footer } from "@/components/site/Footer";
+import { FooterGate } from "@/components/site/FooterGate";
 import { SideNav } from "@/components/site/SideNav";
 import { CONTACTS, SITE } from "@/lib/constants";
 import "./globals.css";
@@ -89,10 +90,10 @@ export default function RootLayout({
       }
     >
       <body className="grain min-h-full overflow-x-clip font-sans">
-        {/* Apply the remembered sidebar state before first paint. */}
+        {/* Apply the remembered sidebar state, and skip the home intro on a repeat visit, before first paint. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem("prv-rail")==="collapsed")document.documentElement.dataset.rail="collapsed"}catch(e){}`,
+            __html: `try{if(localStorage.getItem("prv-rail")==="collapsed")document.documentElement.dataset.rail="collapsed"}catch(e){}try{if(sessionStorage.getItem("prv-intro"))document.documentElement.dataset.intro="seen"}catch(e){}`,
           }}
         />
         <a
@@ -110,7 +111,9 @@ export default function RootLayout({
           <main id="main" className="relative min-h-screen">
             {children}
           </main>
-          <Footer />
+          <FooterGate>
+            <Footer />
+          </FooterGate>
         </div>
         <Cursor />
       </body>

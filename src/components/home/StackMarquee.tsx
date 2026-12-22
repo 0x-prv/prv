@@ -1,24 +1,4 @@
-import {
-  SiDocker, SiGithub, SiN8N, SiNextdotjs, SiNodedotjs, SiPostgresql, SiReact,
-  SiSolana, SiSolidity, SiSupabase, SiTailwindcss, SiThreedotjs, SiTypescript, SiVercel,
-} from "react-icons/si";
-
-const techs = [
-  { name: "Next.js", icon: SiNextdotjs },
-  { name: "React", icon: SiReact },
-  { name: "TypeScript", icon: SiTypescript },
-  { name: "Three.js", icon: SiThreedotjs },
-  { name: "Tailwind CSS", icon: SiTailwindcss },
-  { name: "Node.js", icon: SiNodedotjs },
-  { name: "Supabase", icon: SiSupabase },
-  { name: "PostgreSQL", icon: SiPostgresql },
-  { name: "Solidity", icon: SiSolidity },
-  { name: "Solana", icon: SiSolana },
-  { name: "Docker", icon: SiDocker },
-  { name: "n8n", icon: SiN8N },
-  { name: "GitHub", icon: SiGithub },
-  { name: "Vercel", icon: SiVercel },
-];
+import { TOOLS as techs } from "@/lib/tools";
 
 /** The everyday toolkit, drifting slowly; pauses on hover. */
 export function StackMarquee() {

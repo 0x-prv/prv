@@ -33,7 +33,7 @@ export default function AboutPage() {
           <div className="pt-6">
             <p className="text-[0.85rem]">Open to</p>
             <p className="mt-2 text-bone">Freelance projects, full stack opportunities, Web3 and AI products.</p>
-            <Link href="/#contact" className="brand-gradient group mt-7 inline-flex h-12 items-center gap-3 rounded-full pl-6 pr-2 text-[0.95rem] font-medium text-[#120806]">
+            <Link href="/contact" className="brand-gradient group mt-7 inline-flex h-12 items-center gap-3 rounded-full pl-6 pr-2 text-[0.95rem] font-medium text-[#120806]">
               Let&apos;s build something
               <span className="grid h-8 w-8 place-items-center rounded-full bg-[#120806]/15 transition-transform duration-500 group-hover:rotate-45">
                 <Arrow />

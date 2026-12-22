@@ -67,7 +67,7 @@ export default function ProcessPage() {
             bold="move forward."
             description="The process may begin with a simple idea, but the goal is always the same: turn that idea into something useful, functional, and ready for the real world."
           />
-          <Link href="/#contact" className="brand-gradient group inline-flex h-12 shrink-0 items-center gap-3 rounded-full pl-6 pr-2 text-[0.95rem] font-medium text-[#120806]">
+          <Link href="/contact" className="brand-gradient group inline-flex h-12 shrink-0 items-center gap-3 rounded-full pl-6 pr-2 text-[0.95rem] font-medium text-[#120806]">
             Let&apos;s build something real
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[#120806]/15 transition-transform duration-500 group-hover:rotate-45">
               <Arrow />

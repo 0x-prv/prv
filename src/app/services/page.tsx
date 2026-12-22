@@ -57,7 +57,7 @@ export default function ServicesPage() {
       <section className="shell border-t border-[color:var(--line)] py-[clamp(4rem,10vw,7rem)]">
         <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
           <PageHeader size="section" thin="Have an idea worth building?" bold="Let's make it real." />
-          <Link href="/#contact" className="brand-gradient group inline-flex h-12 shrink-0 items-center gap-3 rounded-full pl-6 pr-2 text-[0.95rem] font-medium text-[#120806]">
+          <Link href="/contact" className="brand-gradient group inline-flex h-12 shrink-0 items-center gap-3 rounded-full pl-6 pr-2 text-[0.95rem] font-medium text-[#120806]">
             Start a project
             <span className="grid h-8 w-8 place-items-center rounded-full bg-[#120806]/15 transition-transform duration-500 group-hover:rotate-45">
               <Arrow />
