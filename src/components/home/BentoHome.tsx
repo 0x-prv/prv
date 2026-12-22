@@ -221,25 +221,17 @@ export function BentoHome() {
   );
 }
 
-/** Three photos, fanned like prints on a desk; they spread when the card is hovered. */
+/** One portrait that bleeds to the card's edges; it eases in a little on hover. */
 function PhotoStack() {
-  const photos = [
-    { src: "/images/profile/aboutme-hero-1024.webp", pos: "object-[62%_25%]", x: "-46%", r: "-11deg", hx: "-64%", hy: "4px", hr: "-15deg", z: 1, f: "0s" },
-    { src: "/images/profile/prince-hero.png", pos: "object-[50%_28%]", x: "46%", r: "10deg", hx: "64%", hy: "4px", hr: "14deg", z: 2, f: "-2s" },
-    { src: "/images/profile/aboutme-head-1152.webp", pos: "object-[28%_30%]", x: "0%", r: "-2deg", hx: "0%", hy: "-8px", hr: "0deg", z: 3, f: "-4s" },
-  ];
   return (
-    <div className="absolute inset-0 grid place-items-center">
-      {photos.map((p) => (
-        <div key={p.src} className="photo-float absolute" style={{ zIndex: p.z, animationDelay: p.f }}>
-          <div
-            className="photo-card relative aspect-[4/5] h-[clamp(7rem,15vh,9.5rem)] overflow-hidden rounded-[0.9rem] border-[3px] border-[#1a1a1d] bg-[#141416] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.85)]"
-            style={{ "--x": p.x, "--r": p.r, "--hx": p.hx, "--hy": p.hy, "--hr": p.hr } as CSSProperties}
-          >
-            <Image src={p.src} alt="" fill sizes="160px" className={`object-cover ${p.pos}`} />
-          </div>
-        </div>
-      ))}
+    <div className="absolute -bottom-4 -left-4 -right-4 top-0 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_30%)] sm:-bottom-[1.1rem] sm:-left-[1.1rem] sm:-right-[1.1rem]">
+      <Image
+        src="/images/profile/aboutme-head-1152.webp"
+        alt={`Portrait of ${SITE.fullName}`}
+        fill
+        sizes="(min-width: 1024px) 22vw, 90vw"
+        className="scale-[1.12] object-cover object-[50%_35%] transition-transform duration-[1.2s] ease-[var(--ease-out-expo)] [transform-origin:56%_38%] group-hover:scale-[1.2]"
+      />
     </div>
   );
 }
