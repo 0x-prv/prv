@@ -5,7 +5,7 @@ import { Arrow } from "@/components/site/Arrow";
 import { LocalTime } from "@/components/site/LocalTime";
 import { SITE } from "@/lib/constants";
 import { steps } from "@/lib/process";
-import { projects } from "@/lib/projects";
+import { liveCount, projectCount } from "@/lib/projects";
 import { services } from "@/lib/services";
 import { TOOLS } from "@/lib/tools";
 import { BentoCard } from "./bento/BentoCard";
@@ -113,15 +113,15 @@ export function BentoHome() {
         <BentoCard
           href="/projects"
           title="Projects"
-          desc="Client sites, products and builds, each one live."
+          desc="Client sites, products and my own builds."
           icon={LuFolderOpen}
           layout="split"
           delay={0.65}
           className="sm:col-span-2 lg:col-span-2"
           aside={
             <p className="flex items-baseline gap-2">
-              <span className="text-[2.4rem] font-medium leading-none tracking-[-0.05em] text-bone">{projects.length}</span>
-              <span className="text-[0.85rem] text-mist">projects, open any for the story and the stack</span>
+              <span className="text-[2.4rem] font-medium leading-none tracking-[-0.05em] text-bone">{projectCount}</span>
+              <span className="text-[0.85rem] text-mist">projects, {liveCount} of them live</span>
             </p>
           }
         >
